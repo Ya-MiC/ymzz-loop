@@ -1,0 +1,31 @@
+name: skillpay-album-beads
+on:
+  push:
+    branches: [product]
+    paths:
+      - skills/yanming-zhanzhen-album-beads/**
+      - scripts/package-skillpay-beads.py
+      - test/skillpay-beads.test.mjs
+      - .github/workflows/skillpay-album-beads.yml
+  workflow_dispatch:
+permissions: { contents: read }
+jobs:
+  test-and-package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+          cache: pip
+          cache-dependency-path: skills/yanming-zhanzhen-album-beads/scripts/requirements.txt
+      - run: python -m pip install -r skills/yanming-zhanzhen-album-beads/scripts/requirements.txt
+      - run: python -m unittest discover -s skills/yanming-zhanzhen-album-beads/tests -v
+      - run: python scripts/package-skillpay-beads.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: yanming-zhanzhen-album-beads-skillpay
+          path: dist/skillpay/yanming-zhanzhen-album-beads.zip
+          if-no-files-found: error
+          retention-days: 30
