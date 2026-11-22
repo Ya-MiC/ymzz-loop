@@ -29,6 +29,11 @@
 
 所有处理都在本机完成，不上传你的图片，不需要账号或密钥。
 
+购买后有两种使用方式，任选其一：
+
+1. Agent 模式：把 Skill 装进 Codex、Claude Code、WorkBuddy、Cursor 等 Agent，由 Agent 调用脚本完成转换。
+2. 免安装模式：直接用浏览器打开随包附带的 `tools/album-beads.html`，选图、转换、下载文件，不需要 Python，也不需要联网。
+
 ## 5. 你会得到什么
 
 1. `pattern.png`：逐格标有 MARD 色号的制作图纸。
@@ -57,16 +62,24 @@
 ## 8. 建议售卖设定
 
 1. 类型：买断制。
-2. 首发建议价：¥0.99。
-3. 定价理由：本地转换无持续服务器成本；低价降低第一次付费门槛，适合 PAYATHON 初期验证真实付费用户。
-4. 不建议今天改订阅制：云端依赖运行方式尚未由你的真实商家环境验证，不能为了内容保护而冒交付失败风险。
+2. 比赛期售价：¥0.01。
+3. 权益说明：付款一次即取得完整 Skill 明文与永久授权，不限使用次数、不限时间、不限图数量；后续版本更新免费提供。
+4. 定价理由：本地转换无持续服务器成本，¥0.01 用于产生真实付费记录，降低第一次付费门槛，让 PAYATHON 期间拿到真实用户与反馈。
+5. 重要约束：SkillPay 的买断与周期付费选定后不可更改，且周期付费不会自动续费。因此长期收费应另立订阅商品，详见 `pricing-plan.md`。
+6. 不建议今天改订阅制：云端依赖运行方式尚未由真实商家环境验证，不能为了内容保护而冒交付失败风险。
 
 ## 9. 商品补充材料建议
 
-1. 封面：`submission/cover.svg`；若平台不收 SVG，用浏览器导出 PNG。
+1. 封面：`submission/cover.png`；`cover.svg` 为矢量源稿。
 2. 示例输入：`submission/demo/source-smiley.png`。
 3. 图纸截图：`submission/demo/output-smiley/pattern.png`。
 4. 效果预览：`submission/demo/output-smiley/preview.png`。
 5. 材料表截图：打开 `submission/demo/output-smiley/materials.csv` 后截取前几行。
 6. 用量证明：`submission/demo/output-smiley/usage.json`。
 7. 品牌备用示例：`source-elephant.png` 与 `output/`，适合补充展示品牌风格，不作为主图。
+
+## 10. 版本与更新
+
+1. 当前版本：1.1.0（商品包版本与 `SKILL.md` 的 `metadata.version` 一致）。
+2. 更新方式：在 SkillPay 商品编辑页删除旧的 Skill 文件，上传新版本并重新提交审核；已分享出去的购买指令仍然有效。
+3. 承诺范围：买断用户永久授权，版本更新免费提供，不另收费用。

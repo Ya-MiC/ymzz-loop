@@ -1,0 +1,706 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>晏銘湛箴_畫冊_拼豆 · 離線版</title>
+<style>
+  :root{--ink:#1f2a2a;--muted:#697d80;--line:#ded8c8;--paper:#f7f3e8;--card:#ffffff;--accent:#c88135;--sage:#8aa386}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.7 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
+  header{padding:28px 32px 18px;border-bottom:2px solid var(--ink);max-width:1180px;margin:0 auto}
+  h1{margin:0;font-size:26px;letter-spacing:.5px}
+  .sub{color:var(--muted);margin-top:6px}
+  .tag{display:inline-block;border:1px solid var(--line);padding:2px 10px;border-radius:999px;margin-right:6px;font-size:12px;color:var(--muted)}
+  main{max-width:1180px;margin:0 auto;padding:22px 32px 60px}
+  .grid{display:grid;grid-template-columns:320px 1fr;gap:22px;align-items:start}
+  @media(max-width:880px){.grid{grid-template-columns:1fr}}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px}
+  .panel h2{font-size:15px;margin:0 0 12px;letter-spacing:.5px}
+  label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
+  input[type=number],input[type=text],select{width:100%;padding:7px 9px;border:1px solid var(--line);border-radius:6px;background:#fdfdfb;color:var(--ink);font:inherit}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  button{font:inherit;border-radius:6px;border:1px solid var(--ink);background:var(--ink);color:#fff;padding:9px 14px;cursor:pointer}
+  button.ghost{background:#fff;color:var(--ink);border-color:var(--line)}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  #drop{border:1px dashed var(--line);border-radius:8px;padding:20px;text-align:center;color:var(--muted);cursor:pointer;background:#fbfaf6}
+  #drop.hot{border-color:var(--accent);color:var(--accent)}
+  #status{margin-top:10px;font-size:13px;color:var(--muted);min-height:20px}
+  #status.bad{color:#b4342c}
+  .dl{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-bottom:14px}
+  .stat{border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:#fbfaf6}
+  .stat b{display:block;font-size:20px;line-height:1.3}
+  .stat span{font-size:12px;color:var(--muted)}
+  canvas{max-width:100%;height:auto;border:1px solid var(--line);border-radius:6px;background:#fff;display:block}
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  @media(max-width:880px){.cols{grid-template-columns:1fr}}
+  table{border-collapse:collapse;width:100%;font-size:13px}
+  th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left}
+  td.num{text-align:right;font-variant-numeric:tabular-nums}
+  .swatch{display:inline-block;width:12px;height:12px;border:1px solid #999;vertical-align:-2px;margin-right:6px}
+  table{max-height:300px;overflow:auto;display:block}
+  footer{max-width:1180px;margin:0 auto;padding:0 32px 40px;color:var(--muted);font-size:12px}
+  code{background:#f0ece0;padding:1px 5px;border-radius:4px}
+</style>
+</head>
+<body>
+<header>
+  <h1>晏銘湛箴_畫冊_拼豆 · 離線版</h1>
+  <div class="sub">圖片 → MARD 色號 → 拼豆圖紙與材料用量。純本機運算，不上傳、不需安裝、不需網路。</div>
+  <div style="margin-top:10px">
+    <span class="tag">CIEDE2000 匹配</span><span class="tag">MARD 291 色</span>
+    <span class="tag">圖片不離開電腦</span><span class="tag">MIT</span>
+  </div>
+</header>
+<main>
+<div class="grid">
+  <section class="panel">
+    <h2>1 · 輸入</h2>
+    <div id="drop">點擊選擇圖片，或把圖片拖到這裡<br><small>支援 JPG / PNG / WebP / BMP / GIF</small></div>
+    <input id="file" type="file" accept="image/*" hidden>
+    <label>來源圖片檔名</label>
+    <input id="srcName" type="text" readonly value="尚未選擇">
+    <h2 style="margin-top:18px">2 · 參數</h2>
+    <div class="row">
+      <div><label>寬度（格）</label><input id="width" type="number" value="48" min="1" max="300"></div>
+      <div><label>高度（格，留空自動）</label><input id="height" type="number" min="1" max="300" placeholder="自動"></div>
+    </div>
+    <div class="row">
+      <div><label>最多色數（0 = 不限）</label><input id="maxColors" type="number" value="32" min="0" max="291"></div>
+      <div><label>色盤</label><select id="paletteMode"><option value="classic221">經典 221 色</option><option value="full291">完整 291 色</option></select></div>
+    </div>
+    <div class="row">
+      <div><label>豆徑 mm</label><input id="beadMm" type="number" value="5" step="0.1" min="0.1" max="20"></div>
+      <div><label>備損 %</label><input id="spare" type="number" value="10" step="1" min="0" max="100"></div>
+    </div>
+    <div class="row">
+      <div><label>底板寬（格）</label><input id="boardW" type="number" value="29" min="1"></div>
+      <div><label>底板高（格）</label><input id="boardH" type="number" value="29" min="1"></div>
+    </div>
+    <div class="row">
+      <div><label>每色每包顆數</label><input id="packSize" type="number" value="1000" min="1"></div>
+      <div><label>半透明背景</label><input id="bg" type="text" value="#FFFFFF"></div>
+    </div>
+    <div style="margin-top:14px"><button id="run" disabled>開始轉換</button></div>
+    <div id="status">請先選擇一張圖片。</div>
+  </section>
+
+  <section>
+    <div class="stats" id="stats"></div>
+    <div class="panel" style="margin-bottom:18px">
+      <h2>3 · 交檔案</h2>
+      <div class="dl">
+        <button id="dlPattern" class="ghost" disabled>拼豆圖紙 PNG</button>
+        <button id="dlSvg" class="ghost" disabled>拼豆圖紙 SVG</button>
+        <button id="dlPreview" class="ghost" disabled>效果預覽 PNG</button>
+        <button id="dlMaterials" class="ghost" disabled>材料清單 CSV</button>
+        <button id="dlCoords" class="ghost" disabled>逐格座標 CSV</button>
+        <button id="dlUsage" class="ghost" disabled>用量 JSON</button>
+        <button id="dlReport" class="ghost" disabled>製作報告 MD</button>
+      </div>
+      <div class="sub" style="font-size:12px">CSV 以 UTF-8 BOM 輸出，Excel 直接開啟不會亂碼。</div>
+    </div>
+    <div class="cols">
+      <div class="panel"><h2>拼豆圖紙</h2><canvas id="patternCanvas"></canvas></div>
+      <div class="panel"><h2>效果預覽</h2><canvas id="previewCanvas"></canvas></div>
+    </div>
+    <div class="panel" style="margin-top:18px">
+      <h2>MARD 材料清單</h2>
+      <div id="materials"></div>
+    </div>
+  </section>
+</div>
+</main>
+<footer>
+  螢幕 HEX 僅為參考值，MARD 色號才是購買核對依據；批次、材質、熨燙與螢幕都可能造成差異，批量購買前請用實體色卡複核。<br>
+  本工具為 MIT 授權開源。MARD 色卡資料來自 maxcleme/beadcolors（MIT）。
+</footer>
+
+<script id="core">
+const MARD_CSV = String.raw`A1,A1,249,240,205,Asher
+A10,A10,255,157,85,Asher
+A11,A11,255,221,153,Asher
+A12,A12,252,181,143,Asher
+A13,A13,255,187,89,Asher
+A14,A14,255,109,64,Asher
+A15,A15,253,255,68,Asher
+A16,A16,254,249,174,Asher
+A17,A17,255,227,110,Asher
+A18,A18,254,207,152,Asher
+A19,A19,253,123,114,Asher
+A2,A2,251,251,212,Asher
+A20,A20,239,205,103,Asher
+A21,A21,255,227,149,Asher
+A22,A22,255,243,164,Asher
+A23,A23,243,213,191,Asher
+A24,A24,251,248,201,Asher
+A25,A25,255,214,125,Asher
+A26,A26,255,187,39,Asher
+A3,A3,250,252,159,Asher
+A4,A4,255,233,83,Asher
+A5,A5,244,215,56,Asher
+A6,A6,253,173,73,Asher
+A7,A7,255,124,47,Asher
+A8,A8,234,202,73,Asher
+A9,A9,255,153,90,Asher
+B1,B1,230,238,50,Asher
+B10,B10,149,211,194,Asher
+B11,B11,93,114,42,Asher
+B12,B12,21,111,64,Asher
+B13,B13,217,247,148,Asher
+B14,B14,173,233,69,Asher
+B15,B15,46,81,50,Asher
+B16,B16,198,237,156,Asher
+B17,B17,155,177,58,Asher
+B18,B18,230,238,73,Asher
+B19,B19,37,184,140,Asher
+B2,B2,91,228,25,Asher
+B20,B20,194,240,204,Asher
+B21,B21,20,106,107,Asher
+B22,B22,11,60,67,Asher
+B23,B23,48,57,33,Asher
+B24,B24,238,252,165,Asher
+B25,B25,78,132,109,Asher
+B26,B26,140,122,54,Asher
+B27,B27,209,220,193,Asher
+B28,B28,158,229,185,Asher
+B29,B29,197,226,84,Asher
+B3,B3,124,238,157,Asher
+B30,B30,236,251,208,Asher
+B31,B31,196,230,181,Asher
+B32,B32,155,171,90,Asher
+B4,B4,30,249,66,Asher
+B5,B5,0,189,53,Asher
+B6,B6,90,232,186,Asher
+B7,B7,3,172,136,Asher
+B8,B8,2,157,38,Asher
+B9,B9,38,82,58,Asher
+C1,C1,232,255,231,Asher
+C10,C10,62,188,226,Asher
+C11,C11,3,185,185,Asher
+C12,C12,28,51,77,Asher
+C13,C13,205,232,255,Asher
+C14,C14,213,253,255,Asher
+C15,C15,35,196,198,Asher
+C16,C16,23,87,168,Asher
+C17,C17,80,211,236,Asher
+C18,C18,28,51,68,Asher
+C19,C19,23,135,162,Asher
+C2,C2,188,249,246,Asher
+C20,C20,0,130,190,Asher
+C21,C21,190,221,255,Asher
+C22,C22,103,180,190,Asher
+C23,C23,194,220,235,Asher
+C24,C24,125,196,255,Asher
+C25,C25,169,229,229,Asher
+C26,C26,47,153,179,Asher
+C27,C27,235,245,252,Asher
+C28,C28,187,207,237,Asher
+C29,C29,75,91,163,Asher
+C3,C3,160,226,251,Asher
+C4,C4,66,204,255,Asher
+C5,C5,1,172,235,Asher
+C6,C6,80,169,240,Asher
+C7,C7,1,136,211,Asher
+C8,C8,16,84,192,Asher
+C9,C9,49,75,202,Asher
+D1,D1,174,180,242,Asher
+D10,D10,54,27,80,Asher
+D11,D11,185,186,225,Asher
+D12,D12,222,154,212,Asher
+D13,D13,185,2,149,Asher
+D14,D14,139,39,155,Asher
+D15,D15,47,31,144,Asher
+D16,D16,226,225,238,Asher
+D17,D17,196,212,246,Asher
+D18,D18,164,94,199,Asher
+D19,D19,216,195,215,Asher
+D2,D2,133,142,221,Asher
+D20,D20,156,50,178,Asher
+D21,D21,154,0,155,Asher
+D22,D22,51,57,149,Asher
+D23,D23,234,218,252,Asher
+D24,D24,119,134,229,Asher
+D25,D25,72,79,199,Asher
+D26,D26,233,195,246,Asher
+D3,D3,48,84,175,Asher
+D4,D4,24,42,132,Asher
+D5,D5,184,67,197,Asher
+D6,D6,172,123,222,Asher
+D7,D7,110,57,154,Asher
+D8,D8,226,211,255,Asher
+D9,D9,213,185,248,Asher
+E1,E1,253,211,204,Asher
+E10,E10,211,56,147,Asher
+E11,E11,252,221,210,Asher
+E12,E12,255,161,197,Asher
+E13,E13,182,0,109,Asher
+E14,E14,255,209,186,Asher
+E15,E15,242,207,208,Asher
+E16,E16,255,236,222,Asher
+E17,E17,255,226,234,Asher
+E18,E18,255,201,214,Asher
+E19,E19,255,210,231,Asher
+E2,E2,254,205,223,Asher
+E20,E20,216,199,209,Asher
+E21,E21,189,157,161,Asher
+E22,E22,204,120,167,Asher
+E23,E23,147,122,141,Asher
+E24,E24,246,228,249,Asher
+E3,E3,255,151,195,Asher
+E4,E4,232,100,158,Asher
+E5,E5,245,81,162,Asher
+E6,E6,255,52,107,Asher
+E7,E7,198,53,120,Asher
+E8,E8,255,219,233,Asher
+E9,E9,233,112,204,Asher
+F1,F1,253,149,123,Asher
+F10,F10,167,77,34,Asher
+F11,F11,111,32,31,Asher
+F12,F12,253,77,106,Asher
+F13,F13,221,66,47,Asher
+F14,F14,255,169,173,Asher
+F15,F15,200,0,32,Asher
+F16,F16,255,217,200,Asher
+F17,F17,247,155,113,Asher
+F18,F18,211,124,70,Asher
+F19,F19,193,68,74,Asher
+F2,F2,252,61,69,Asher
+F20,F20,205,147,145,Asher
+F21,F21,244,177,180,Asher
+F22,F22,255,208,203,Asher
+F23,F23,245,126,102,Asher
+F24,F24,252,193,196,Asher
+F25,F25,229,75,79,Asher
+F3,F3,247,73,65,Asher
+F4,F4,252,40,60,Asher
+F5,F5,216,1,39,Asher
+F6,F6,176,68,61,Asher
+F7,F7,151,25,55,Asher
+F8,F8,188,1,39,Asher
+F9,F9,226,103,122,Asher
+G1,G1,255,226,206,Asher
+G10,G10,200,129,53,Asher
+G11,G11,224,197,147,Asher
+G12,G12,235,187,131,Asher
+G13,G13,183,113,74,Asher
+G14,G14,141,97,76,Asher
+G15,G15,252,249,224,Asher
+G16,G16,242,217,186,Asher
+G17,G17,86,64,60,Asher
+G18,G18,255,228,204,Asher
+G19,G19,225,148,58,Asher
+G2,G2,255,202,170,Asher
+G20,G20,169,64,35,Asher
+G21,G21,203,142,119,Asher
+G3,G3,244,195,165,Asher
+G4,G4,225,179,131,Asher
+G5,G5,237,148,53,Asher
+G6,G6,245,151,52,Asher
+G7,G7,157,91,62,Asher
+G8,G8,89,42,33,Asher
+G9,G9,230,180,131,Asher
+H1,H1,226,226,226,Asher
+H10,H10,238,233,234,Asher
+H11,H11,206,205,213,Asher
+H12,H12,255,245,237,Asher
+H13,H13,243,225,201,Asher
+H14,H14,207,215,211,Asher
+H15,H15,152,166,168,Asher
+H16,H16,59,47,35,Asher
+H17,H17,241,237,237,Asher
+H18,H18,255,253,240,Asher
+H19,H19,246,239,226,Asher
+H2,H2,255,255,255,Asher
+H20,H20,148,159,163,Asher
+H21,H21,247,243,228,Asher
+H22,H22,202,202,213,Asher
+H23,H23,154,157,148,Asher
+H3,H3,179,179,179,Asher
+H4,H4,134,134,134,Asher
+H5,H5,71,71,71,Asher
+H6,H6,44,44,44,Asher
+H7,H7,0,0,0,Asher
+H8,H8,231,214,219,Asher
+H9,H9,228,231,227,Asher
+M1,M1,188,198,184,Asher
+M10,M10,197,177,188,Asher
+M11,M11,159,116,148,Asher
+M12,M12,100,71,73,Asher
+M13,M13,209,144,102,Asher
+M14,M14,199,115,97,Asher
+M15,M15,117,125,123,Asher
+M2,M2,138,163,133,Asher
+M3,M3,105,125,128,Asher
+M4,M4,218,206,190,Asher
+M5,M5,208,204,170,Asher
+M6,M6,176,167,130,Asher
+M7,M7,180,164,151,Asher
+M8,M8,179,130,129,Asher
+M9,M9,165,135,103,Asher
+P1,P1,252,248,249,Asher
+P10,P10,213,200,233,Asher
+P11,P11,243,236,200,Asher
+P12,P12,230,238,241,Asher
+P13,P13,169,203,241,Asher
+P14,P14,49,119,176,Asher
+P15,P15,102,133,117,Asher
+P16,P16,255,190,70,Asher
+P17,P17,255,163,36,Asher
+P18,P18,254,184,159,Asher
+P19,P19,255,224,232,Asher
+P2,P2,189,169,171,Asher
+P20,P20,254,190,207,Asher
+P21,P21,236,190,192,Asher
+P22,P22,228,168,158,Asher
+P23,P23,165,98,105,Asher
+P3,P3,174,221,169,Asher
+P4,P4,253,164,158,Asher
+P5,P5,236,141,61,Asher
+P6,P6,96,207,168,Asher
+P7,P7,235,146,113,Asher
+P8,P8,240,217,88,Asher
+P9,P9,217,217,217,Asher
+Q1,Q1,242,165,232,Asher
+Q2,Q2,115,178,158,Asher
+Q3,Q3,255,255,0,Asher
+Q4,Q4,255,235,250,Asher
+Q5,Q5,79,94,91,Asher
+R1,R1,213,14,33,Asher
+R10,R10,255,219,77,Asher
+R11,R11,255,235,250,Asher
+R12,R12,216,213,206,Asher
+R13,R13,85,81,76,Asher
+R14,R14,158,228,223,Asher
+R15,R15,119,206,233,Asher
+R16,R16,61,207,202,Asher
+R17,R17,74,134,122,Asher
+R18,R18,127,205,157,Asher
+R19,R19,205,229,93,Asher
+R2,R2,249,46,131,Asher
+R20,R20,232,199,180,Asher
+R21,R21,173,111,60,Asher
+R22,R22,108,55,47,Asher
+R23,R23,254,184,114,Asher
+R24,R24,242,193,192,Asher
+R25,R25,201,103,93,Asher
+R26,R26,210,147,190,Asher
+R27,R27,234,140,177,Asher
+R28,R28,156,135,214,Asher
+R3,R3,253,130,37,Asher
+R4,R4,248,236,49,Asher
+R5,R5,52,199,91,Asher
+R6,R6,37,184,145,Asher
+R7,R7,23,119,157,Asher
+R8,R8,27,96,195,Asher
+R9,R9,154,86,180,Asher
+T1,T1,226,223,215,Asher
+Y1,Y1,253,111,180,Asher
+Y2,Y2,254,180,129,Asher
+Y3,Y3,215,250,160,Asher
+Y4,Y4,139,219,250,Asher
+Y5,Y5,233,135,234,Asher
+ZG1,ZG1,218,171,179,Asher
+ZG2,ZG2,214,170,135,Asher
+ZG3,ZG3,193,189,141,Asher
+ZG4,ZG4,150,134,159,Asher
+ZG5,ZG5,132,144,166,Asher
+ZG6,ZG6,148,191,226,Asher
+ZG7,ZG7,226,169,210,Asher
+ZG8,ZG8,171,145,192,Asher`;
+
+const CLASSIC_SERIES = new Set(["A","B","C","D","E","F","G","H","M"]);
+const SERIES_NAMES = {A:"黃橙",B:"綠",C:"藍青",D:"紫",E:"粉",F:"紅",G:"棕膚",H:"黑白灰",M:"大地",P:"珠光",Q:"溫變",R:"特殊透明",T:"透白",Y:"夜光",ZG:"光變"};
+
+function parseMard(csv){
+  const out=[];
+  for(const line of csv.trim().split(/\r?\n/)){
+    if(!line) continue;
+    const p=line.split(",");
+    const code=p[0].trim().toUpperCase();
+    const series=code.startsWith("ZG")?"ZG":code[0];
+    out.push({code,rgb:[+p[2],+p[3],+p[4]],series,seriesName:SERIES_NAMES[series],finish:CLASSIC_SERIES.has(series)?"classic":"effect"});
+  }
+  return out;
+}
+function rgbToHex(rgb){return "#"+rgb.map(v=>v.toString(16).toUpperCase().padStart(2,"0")).join("");}
+function hexToRgb(text){
+  let t=String(text).trim().replace(/^#/,"");
+  if(t.length===3) t=t.split("").map(c=>c+c).join("");
+  return [parseInt(t.slice(0,2),16),parseInt(t.slice(2,4),16),parseInt(t.slice(4,6),16)];
+}
+function srgbToLab(rgb){
+  const lin=rgb.map(c=>{const v=c/255;return v<=0.04045?v/12.92:Math.pow((v+0.055)/1.055,2.4);});
+  const [r,g,b]=lin;
+  const x=(r*0.4124564+g*0.3575761+b*0.1804375)/0.95047;
+  const y=r*0.2126729+g*0.7151522+b*0.0721750;
+  const z=(r*0.0193339+g*0.1191920+b*0.9503041)/1.08883;
+  const pivot=v=>v>216/24389?Math.cbrt(v):(24389/27*v+16)/116;
+  const fx=pivot(x),fy=pivot(y),fz=pivot(z);
+  return [116*fy-16,500*(fx-fy),200*(fy-fz)];
+}
+function deltaE2000(l1,l2){
+  const [L1,a1,b1]=l1,[L2,a2,b2]=l2;
+  const avgL=(L1+L2)/2;
+  const c1=Math.hypot(a1,b1),c2=Math.hypot(a2,b2);
+  const avgC=(c1+c2)/2;
+  const c7=Math.pow(avgC,7);
+  const g=0.5*(1-Math.sqrt(c7/(c7+Math.pow(25,7))));
+  const ap1=(1+g)*a1,ap2=(1+g)*a2;
+  const cp1=Math.hypot(ap1,b1),cp2=Math.hypot(ap2,b2);
+  const avgCp=(cp1+cp2)/2;
+  const hp1=cp1?((Math.atan2(b1,ap1)*180/Math.PI)%360+360)%360:0;
+  const hp2=cp2?((Math.atan2(b2,ap2)*180/Math.PI)%360+360)%360:0;
+  const dLp=L2-L1,dCp=cp2-cp1;
+  let dhp=0;
+  if(cp1&&cp2){dhp=hp2-hp1;if(dhp>180)dhp-=360;else if(dhp<-180)dhp+=360;}
+  const dhp2=2*Math.sqrt(cp1*cp2)*Math.sin(dhp/2*Math.PI/180);
+  let avgHp;
+  if(!cp1||!cp2)avgHp=hp1+hp2;
+  else if(Math.abs(hp1-hp2)<=180)avgHp=(hp1+hp2)/2;
+  else if(hp1+hp2<360)avgHp=(hp1+hp2+360)/2;
+  else avgHp=(hp1+hp2-360)/2;
+  const t=1-0.17*Math.cos((avgHp-30)*Math.PI/180)+0.24*Math.cos(2*avgHp*Math.PI/180)+0.32*Math.cos((3*avgHp+6)*Math.PI/180)-0.20*Math.cos((4*avgHp-63)*Math.PI/180);
+  const dTheta=30*Math.exp(-Math.pow((avgHp-275)/25,2));
+  const avgCp7=Math.pow(avgCp,7);
+  const rc=2*Math.sqrt(avgCp7/(avgCp7+Math.pow(25,7)));
+  const sl=1+0.015*Math.pow(avgL-50,2)/Math.sqrt(20+Math.pow(avgL-50,2));
+  const sc=1+0.045*avgCp;
+  const sh=1+0.015*avgCp*t;
+  const rt=-Math.sin(2*dTheta*Math.PI/180)*rc;
+  return Math.sqrt(Math.pow(dLp/sl,2)+Math.pow(dCp/sc,2)+Math.pow(dhp2/sh,2)+rt*(dCp/sc)*(dhp2/sh));
+}
+function nearest(rgb,palette){
+  const lab=srgbToLab(rgb);
+  let best=null,bd=Infinity;
+  for(const c of palette){const d=deltaE2000(lab,srgbToLab(c.rgb));if(d<bd){bd=d;best=c;}}
+  return {color:best,delta:bd};
+}
+function selectPalette(pixels,palette,maxColors){
+  if(!maxColors||maxColors>=palette.length)return palette;
+  const counts=new Map();
+  for(const px of pixels){if(!px)continue;const {color}=nearest(px.rgb,palette);counts.set(color.code,(counts.get(color.code)||0)+1);}
+  const top=[...counts.entries()].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).slice(0,maxColors).map(e=>e[0]);
+  const map=new Map(palette.map(c=>[c.code,c]));
+  return top.map(code=>map.get(code));
+}
+function buildCells(pixels,palette,maxColors){
+  const selected=selectPalette(pixels,palette,maxColors);
+  const cache=new Map();
+  const cells=[];
+  for(const px of pixels){
+    if(!px){cells.push(null);continue;}
+    const key=px.rgb.join(",");
+    let hit=cache.get(key);
+    if(!hit){hit=nearest(px.rgb,selected);cache.set(key,hit);}
+    cells.push({rgb:px.rgb,color:hit.color,delta:hit.delta});
+  }
+  return cells;
+}
+const AB={MARD_CSV,parseMard,rgbToHex,hexToRgb,srgbToLab,deltaE2000,nearest,selectPalette,buildCells,CLASSIC_SERIES,SERIES_NAMES};
+if(typeof window!=="undefined")window.AB=AB;
+if(typeof module!=="undefined"&&module.exports)module.exports=AB;
+</script>
+
+<script id="app">
+(function(){
+  const AB=window.AB;
+  const $=id=>document.getElementById(id);
+  const PALETTE_ALL=AB.parseMard(AB.MARD_CSV);
+  const state={image:null,sourceName:"",result:null};
+
+  const drop=$("drop"),file=$("file");
+  drop.addEventListener("click",()=>file.click());
+  file.addEventListener("change",()=>{if(file.files[0])load(file.files[0]);});
+  ["dragenter","dragover"].forEach(e=>drop.addEventListener(e,ev=>{ev.preventDefault();drop.classList.add("hot");}));
+  ["dragleave","drop"].forEach(e=>drop.addEventListener(e,ev=>{ev.preventDefault();drop.classList.remove("hot");}));
+  drop.addEventListener("drop",ev=>{const f=ev.dataTransfer.files[0];if(f)load(f);});
+
+  function load(f){
+    const url=URL.createObjectURL(f);
+    const img=new Image();
+    img.onload=()=>{state.image=img;state.sourceName=f.name;$("srcName").value=f.name;$("run").disabled=false;status("已載入 "+f.name+"（"+img.naturalWidth+" × "+img.naturalHeight+" px），可開始轉換。");URL.revokeObjectURL(url);};
+    img.onerror=()=>{status("無法解碼這張圖片，請改用 JPG 或 PNG。",true);URL.revokeObjectURL(url);};
+    img.src=url;
+  }
+  function status(msg,bad){const el=$("status");el.textContent=msg;el.className=bad?"bad":"";}
+
+  $("run").addEventListener("click",run);
+
+  function run(){
+    if(!state.image){status("請先選擇圖片。",true);return;}
+    try{
+      const img=state.image;
+      const w=Math.max(1,Math.min(300,parseInt($("width").value||"48",10)));
+      const hRaw=parseInt($("height").value||"0",10);
+      const h=hRaw>0?Math.max(1,Math.min(300,hRaw)):Math.max(1,Math.round(img.naturalHeight*w/img.naturalWidth));
+      const maxColors=Math.max(0,parseInt($("maxColors").value||"0",10));
+      const mode=$("paletteMode").value;
+      const palette=mode==="full291"?PALETTE_ALL:PALETTE_ALL.filter(c=>AB.CLASSIC_SERIES.has(c.series));
+      const bg=AB.hexToRgb($("bg").value||"#FFFFFF");
+      const beadMm=parseFloat($("beadMm").value||"5");
+      const boardW=Math.max(1,parseInt($("boardW").value||"29",10));
+      const boardH=Math.max(1,parseInt($("boardH").value||"29",10));
+      const packSize=Math.max(1,parseInt($("packSize").value||"1000",10));
+      const sparePercent=parseFloat($("spare").value||"0");
+
+      const cv=document.createElement("canvas");cv.width=w;cv.height=h;
+      const ctx=cv.getContext("2d",{willReadFrequently:true});
+      ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high";
+      ctx.clearRect(0,0,w,h);
+      ctx.drawImage(img,0,0,w,h);
+      const data=ctx.getImageData(0,0,w,h).data;
+      const pixels=[];
+      for(let i=0;i<w*h;i++){
+        const r=data[i*4],g=data[i*4+1],b=data[i*4+2],a=data[i*4+3];
+        if(a<128){pixels.push(null);continue;}
+        if(a<255){
+          const rr=Math.round((r*a+bg[0]*(255-a))/255),gg=Math.round((g*a+bg[1]*(255-a))/255),bb=Math.round((b*a+bg[2]*(255-a))/255);
+          pixels.push({rgb:[rr,gg,bb]});
+        }else pixels.push({rgb:[r,g,b]});
+      }
+      if(pixels.every(p=>!p)){status("圖片所有格都是透明，無法生成拼豆圖紙。",true);return;}
+
+      const cells=AB.buildCells(pixels,palette,maxColors);
+      const counts=new Map();
+      cells.forEach(c=>{if(c)counts.set(c.color.code,(counts.get(c.color.code)||0)+1);});
+      const placed=[...counts.values()].reduce((a,b)=>a+b,0);
+      const total=w*h;
+      const byCode=new Map(palette.map(c=>[c.code,c]));
+      const materials=[...counts.entries()].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).map(([code,count])=>{
+        const c=byCode.get(code);
+        const spare=Math.ceil(count*sparePercent/100);
+        const purchase=count+spare;
+        return {mard_code:code,series:c.seriesName,finish:c.finish,mard_reference_hex:AB.rgbToHex(c.rgb),bead_count:count,percent:+(count*100/placed).toFixed(4),spare_beads:spare,purchase_beads:purchase,pack_size:packSize,packs_to_buy:Math.ceil(purchase/packSize)};
+      });
+      const deltas=cells.filter(c=>c).map(c=>c.delta);
+      const mean=deltas.reduce((a,b)=>a+b,0)/deltas.length;
+      const maxDelta=Math.max(...deltas);
+      const boardCols=Math.ceil(w/boardW),boardRows=Math.ceil(h/boardH);
+      state.result={w,h,cells,materials,placed,blank:total-placed,mean,maxDelta,boardCols,boardRows,beadMm,packSize,sparePercent,srcName:state.sourceName,sourceW:img.naturalWidth,sourceH:img.naturalHeight};
+
+      drawPattern();drawPreview();drawMaterials();drawStats();
+      ["dlPattern","dlSvg","dlPreview","dlMaterials","dlCoords","dlUsage","dlReport"].forEach(id=>$(id).disabled=false);
+      status("轉換完成："+w+" × "+h+" 格，"+placed+" 顆，"+materials.length+" 個 MARD 色號。");
+    }catch(err){status("轉換失敗："+err.message,true);}
+  }
+
+  function drawPattern(){
+    const r=state.result;
+    const cell=Math.max(16,Math.min(42,Math.floor(4096/Math.max(r.w,r.h))));
+    const margin=56,header=76;
+    const cv=$("patternCanvas");cv.width=margin*2+r.w*cell;cv.height=header+margin+r.h*cell;
+    const ctx=cv.getContext("2d");
+    ctx.fillStyle="#F7F7F5";ctx.fillRect(0,0,cv.width,cv.height);
+    ctx.fillStyle="#202020";ctx.font="20px Arial";ctx.fillText("YMZZ ALBUM BEADS | "+r.w+" x "+r.h+" | MARD",margin,30);
+    ctx.fillStyle="#666666";ctx.font="11px Arial";ctx.fillText("1 CELL = 1 BEAD | CODE = MARD REFERENCE",margin,52);
+    r.cells.forEach((c,i)=>{
+      const x=margin+(i%r.w)*cell,y=header+Math.floor(i/r.w)*cell;
+      ctx.fillStyle=c?c.color.hex:"#FAFAFA";ctx.fillRect(x,y,cell,cell);
+      ctx.strokeStyle="#B9B9B4";ctx.lineWidth=1;ctx.strokeRect(x+.5,y+.5,cell,cell);
+      ctx.textAlign="center";ctx.textBaseline="middle";
+      if(c){ctx.fillStyle=(c.color.rgb[0]*0.299+c.color.rgb[1]*0.587+c.color.rgb[2]*0.114>150)?"#111111":"#FFFFFF";ctx.font=Math.max(9,Math.round(cell*0.23))+"px Arial";ctx.fillText(c.color.code,x+cell/2,y+cell/2);}
+      else{ctx.strokeStyle="#CCCCCC";ctx.beginPath();ctx.moveTo(x+4,y+4);ctx.lineTo(x+cell-4,y+cell-4);ctx.moveTo(x+cell-4,y+4);ctx.lineTo(x+4,y+cell-4);ctx.stroke();}
+    });
+    ctx.textAlign="left";ctx.textBaseline="alphabetic";
+  }
+  function drawPreview(){
+    const r=state.result;
+    const cv=$("previewCanvas");cv.width=r.w;cv.height=r.h;
+    const ctx=cv.getContext("2d");
+    const img=ctx.createImageData(r.w,r.h);
+    r.cells.forEach((c,i)=>{
+      const rgb=c?c.color.rgb:[255,255,255];
+      img.data[i*4]=rgb[0];img.data[i*4+1]=rgb[1];img.data[i*4+2]=rgb[2];img.data[i*4+3]=255;
+    });
+    ctx.putImageData(img,0,0);
+    cv.style.width=Math.min(520,r.w*12)+"px";
+  }
+  function drawMaterials(){
+    const rows=state.result.materials.map(m=>"<tr><td><span class='swatch' style='background:"+m.mard_reference_hex+"'></span>"+m.mard_code+"</td><td>"+m.mard_reference_hex+"</td><td>"+m.series+"</td><td class='num'>"+m.bead_count+"</td><td class='num'>"+m.percent+"%</td><td class='num'>"+m.purchase_beads+"</td></tr>").join("");
+    $("materials").innerHTML="<table><thead><tr><th>MARD 色號</th><th>參考 HEX</th><th>色系</th><th class='num'>顆數</th><th class='num'>比例</th><th class='num'>含備損</th></tr></thead><tbody>"+rows+"</tbody></table>";
+  }
+  function drawStats(){
+    const r=state.result;
+    const items=[["網格",r.w+" × "+r.h],["用豆",r.placed+" 顆"],["空格",r.blank+" 格"],["MARD 色",r.materials.length+" 色"],["成品",(r.w*r.beadMm/10).toFixed(1)+" × "+(r.h*r.beadMm/10).toFixed(1)+" cm"],["底板",r.boardCols*r.boardRows+" 塊"],["平均 ΔE00",r.mean.toFixed(2)],["最大 ΔE00",r.maxDelta.toFixed(2)]];
+    $("stats").innerHTML=items.map(it=>"<div class='stat'><b>"+it[1]+"</b><span>"+it[0]+"</span></div>").join("");
+  }
+
+  function buildSvg(){
+    const r=state.result,cell=32,margin=56,header=76;
+    const w=margin*2+r.w*cell,h=header+margin+r.h*cell;
+    let s='<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'">';
+    s+='<rect width="100%" height="100%" fill="#F7F7F5"/>';
+    s+='<text x="'+margin+'" y="30" font-family="Arial,sans-serif" font-size="20" fill="#202020">YMZZ ALBUM BEADS | '+r.w+' x '+r.h+' | MARD</text>';
+    s+='<g shape-rendering="crispEdges">';
+    r.cells.forEach((c,i)=>{
+      const x=margin+(i%r.w)*cell,y=header+Math.floor(i/r.w)*cell;
+      s+='<rect x="'+x+'" y="'+y+'" width="'+cell+'" height="'+cell+'" fill="'+(c?c.color.hex:"#FAFAFA")+'" stroke="#B9B9B4"/>';
+    });
+    s+='</g><g font-family="Arial,sans-serif" font-size="9" text-anchor="middle" dominant-baseline="middle">';
+    r.cells.forEach((c,i)=>{
+      if(!c)return;
+      const x=margin+(i%r.w)*cell,y=header+Math.floor(i/r.w)*cell;
+      const dark=(c.color.rgb[0]*0.299+c.color.rgb[1]*0.587+c.color.rgb[2]*0.114>150)?"#111111":"#FFFFFF";
+      s+='<text x="'+(x+cell/2)+'" y="'+(y+cell/2)+'" fill="'+dark+'">'+c.color.code+'</text>';
+    });
+    s+='</g></svg>';
+    return s;
+  }
+  function buildMaterialsCsv(){
+    const head=["mard_code","series","finish","mard_reference_hex","bead_count","percent","spare_beads","purchase_beads","pack_size","packs_to_buy"];
+    const lines=[head.join(",")].concat(state.result.materials.map(m=>[m.mard_code,m.series,m.finish,m.mard_reference_hex,m.bead_count,m.percent,m.spare_beads,m.purchase_beads,m.pack_size,m.packs_to_buy].join(",")));
+    return "\ufeff"+lines.join("\r\n")+"\r\n";
+  }
+  function buildCoordsCsv(){
+    const r=state.result;
+    const lines=["row,column,source_hex,source_rgb,mard_code,mard_reference_hex,delta_e00"];
+    r.cells.forEach((c,i)=>{
+      const row=Math.floor(i/r.w)+1,col=i%r.w+1;
+      lines.push(c?[row,col,AB.rgbToHex(c.rgb),c.rgb.join(","),c.color.code,AB.rgbToHex(c.color.rgb),c.delta.toFixed(4)].join(","):[row,col,"","","","",""].join(","));
+    });
+    return "\ufeff"+lines.join("\r\n")+"\r\n";
+  }
+  function buildUsage(){
+    const r=state.result;
+    return JSON.stringify({
+      schema_version:"1.0",product:"晏銘湛箴_畫冊_拼豆",mode:"offline-html",
+      source:{file_name:r.srcName,width_px:r.sourceW,height_px:r.sourceH},
+      settings:{bead_mm:r.beadMm,pack_size_per_color:r.packSize,spare_percent:r.sparePercent},
+      local_usage:{conversion_count:1,grid_width:r.w,grid_height:r.h,grid_cells:r.w*r.h,placed_beads:r.placed,blank_cells:r.blank,used_mard_colors:r.materials.length,estimated_width_cm:+(r.w*r.beadMm/10).toFixed(3),estimated_height_cm:+(r.h*r.beadMm/10).toFixed(3),board_columns:r.boardCols,board_rows:r.boardRows,estimated_boards:r.boardCols*r.boardRows,purchase_beads_including_spare:r.materials.reduce((a,m)=>a+m.purchase_beads,0)},
+      match_quality:{metric:"CIEDE2000",mean_delta_e00:+r.mean.toFixed(4),max_delta_e00:+r.maxDelta.toFixed(4)},
+      machine_pay:{status:"not_connected",billable:false,note:"本機離線工具，未接任何支付服務。"}
+    },null,2);
+  }
+  function buildReport(){
+    const r=state.result;
+    const lines=["# 晏銘湛箴_畫冊_拼豆｜製作報告（離線版）","","## 1. 轉換摘要","",
+      "1. 來源圖片：`"+r.srcName+"`（"+r.sourceW+" × "+r.sourceH+" px）。",
+      "2. 拼豆網格："+r.w+" × "+r.h+" 格，一格一顆。",
+      "3. 實際用豆："+r.placed+" 顆；透明留空："+r.blank+" 格；使用 MARD 色號："+r.materials.length+" 色。",
+      "4. 預估成品："+(r.w*r.beadMm/10).toFixed(2)+" × "+(r.h*r.beadMm/10).toFixed(2)+" cm（按豆徑 "+r.beadMm+" mm）。",
+      "5. 底板估算："+r.boardCols+" 欄 × "+r.boardRows+" 列，共 "+(r.boardCols*r.boardRows)+" 塊。",
+      "6. 含 "+r.sparePercent+"% 備損的採購估算："+r.materials.reduce((a,m)=>a+m.purchase_beads,0)+" 顆。","",
+      "## 2. MARD 材料清單","","| MARD 色號 | 參考 HEX | 色系 | 實際顆數 | 備損 | 採購顆數 |","|---|---|---|---:|---:|---:|"];
+    r.materials.forEach(m=>lines.push("| "+m.mard_code+" | "+m.mard_reference_hex+" | "+m.series+" | "+m.bead_count+" | "+m.spare_beads+" | "+m.purchase_beads+" |"));
+    lines.push("","## 3. 核色提醒","","1. HEX 是螢幕參考值，MARD 色號才是購買核對依據。","2. 批量購買前請用實體色卡或手邊實豆複核。","3. 本離線版未連接任何支付服務，沒有扣費。","");
+    return lines.join("\n");
+  }
+  function download(name,mime,content){
+    const blob=new Blob([content],{type:mime});
+    const a=document.createElement("a");
+    a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();
+    setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1000);
+  }
+  $("dlPattern").addEventListener("click",()=>$("patternCanvas").toBlob(b=>download("pattern.png","image/png",b)));
+  $("dlSvg").addEventListener("click",()=>download("pattern.svg","image/svg+xml;charset=utf-8",buildSvg()));
+  $("dlPreview").addEventListener("click",()=>$("previewCanvas").toBlob(b=>download("preview.png","image/png",b)));
+  $("dlMaterials").addEventListener("click",()=>download("materials.csv","text/csv;charset=utf-8",buildMaterialsCsv()));
+  $("dlCoords").addEventListener("click",()=>download("coordinates.csv","text/csv;charset=utf-8",buildCoordsCsv()));
+  $("dlUsage").addEventListener("click",()=>download("usage.json","application/json;charset=utf-8",buildUsage()));
+  $("dlReport").addEventListener("click",()=>download("report.md","text/markdown;charset=utf-8",buildReport()));
+})();
+</script>
+</body>
+</html>

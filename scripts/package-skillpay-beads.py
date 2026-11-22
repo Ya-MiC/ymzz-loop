@@ -15,12 +15,14 @@ SOURCE = ROOT / "skills" / "yanming-zhanzhen-album-beads"
 EXPECTED_PALETTE_SHA256 = "108a0118bc209e4a74fbfc2433c20a3b8ac6e8b91be0bbd412a1636ee05fb12b"
 INCLUDED = [
     "SKILL.md",
+    "LICENSE",
     "scripts/convert.py",
     "scripts/mard.csv",
     "scripts/MARD-LICENSE.txt",
     "scripts/requirements.txt",
     "references/color-guide.md",
     "references/skillpay.md",
+    "tools/album-beads.html",
 ]
 
 

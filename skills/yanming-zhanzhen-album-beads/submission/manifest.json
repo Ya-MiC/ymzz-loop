@@ -1,30 +1,45 @@
 {
-  "schema_version": "1.0",
+  "schema_version": "1.1",
   "product_name": "晏銘湛箴_畫冊_拼豆",
+  "product_version": "1.1.0",
   "competition": "PAYATHON 2026",
   "recommended_track": "Skill Pay",
   "recommended_sale": {
     "type": "buyout",
-    "price_cny": "0.99",
+    "price_cny": "0.01",
+    "entitlement": "永久授權：不限次數、不限時間、不限圖數量，後續版本更新免費提供",
     "user_confirmed": false
   },
+  "delivery_modes": [
+    "Agent 模式：安裝 Skill 後由 Agent 呼叫 scripts/convert.py",
+    "免安裝模式：瀏覽器開啟 tools/album-beads.html，離線完成轉換與下載"
+  ],
   "repository": {
     "url": "https://github.com/Ya-MiC/ymzz-loop",
     "branch": "product",
-    "commit": "b98e31233308930d48c1da2f757ef066edab4535"
+    "commit": "ca4132e39ac0fbe9c1fbf05fdb604a8e3bbfacb0"
   },
   "verification": {
-    "main_ci": "https://github.com/Ya-MiC/ymzz-loop/actions/runs/45011883387",
-    "skill_package_workflow": "https://github.com/Ya-MiC/ymzz-loop/actions/runs/45011883467",
+    "main_ci": "https://github.com/Ya-MiC/ymzz-loop/actions/runs/45020025233",
+    "skill_package_workflow": "https://github.com/Ya-MiC/ymzz-loop/actions/runs/45020025184",
     "python_tests": "5 passed",
+    "node_skill_tests": "3 passed",
+    "node_offline_tool_tests": "7 passed",
     "node_regression": "85 passed, 0 failed, 2 skipped by local git-ref context",
     "mard_csv_sha256": "108a0118bc209e4a74fbfc2433c20a3b8ac6e8b91be0bbd412a1636ee05fb12b"
   },
   "upload_package": {
-    "local_path": "E:/Workbuddy_data/2026-11-22-18-19-55/yanming-zhanzhen-album-beads-skillpay.zip",
-    "sha256": "76187ad5f858ae21d97e9c5395f81cc3f4e2a4566828ea4f1f56e88feb1b5326",
-    "files": 7,
-    "palette_colors": 291
+    "local_path": "E:/Workbuddy_data/2026-11-22-18-19-55/晏銘湛箴_畫冊_拼豆_SkillPay_upload.zip",
+    "sha256": "01ca4524915360193888c7050684e9b4852dfbfaafa5ffae760910247424b223",
+    "bytes": 31258,
+    "files": 9,
+    "palette_colors": 291,
+    "contains_secrets": false
+  },
+  "long_term_pricing": {
+    "plan": "比賽期以 ¥0.01 買斷建立永久授權與真實付費用戶池；一年後另立週期付費商品承接 ¥6/年，若需自動續費改走 Token Pay",
+    "usd_pricing": "Machine Pay 僅支援 CNY，$0.99/年需另接國際支付渠道，不寫入支付寶商品頁",
+    "detail": "skills/yanming-zhanzhen-album-beads/submission/pricing-plan.md"
   },
   "submission_status": "ready_for_owner_login_not_submitted",
   "official_deadlines": {
