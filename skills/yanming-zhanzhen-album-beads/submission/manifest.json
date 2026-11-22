@@ -17,11 +17,11 @@
   "repository": {
     "url": "https://github.com/Ya-MiC/ymzz-loop",
     "branch": "product",
-    "commit": "ca4132e39ac0fbe9c1fbf05fdb604a8e3bbfacb0"
+    "commit": "c060d8a0e03aa903d14939b1654ae08888940e3b"
   },
   "verification": {
-    "main_ci": "https://github.com/Ya-MiC/ymzz-loop/actions/runs/45020025233",
-    "skill_package_workflow": "https://github.com/Ya-MiC/ymzz-loop/actions/runs/45020025184",
+    "main_ci": "https://github.com/Ya-MiC/ymzz-loop/actions/runs/45027783127",
+    "skill_package_workflow": "https://github.com/Ya-MiC/ymzz-loop/actions/runs/45027783103",
     "python_tests": "5 passed",
     "node_skill_tests": "3 passed",
     "node_offline_tool_tests": "7 passed",
@@ -30,7 +30,8 @@
   },
   "upload_package": {
     "local_path": "E:/Workbuddy_data/2026-11-22-18-19-55/晏銘湛箴_畫冊_拼豆_SkillPay_upload.zip",
-    "sha256": "01ca4524915360193888c7050684e9b4852dfbfaafa5ffae760910247424b223",
+    "content_sha256": "9e82348a8081d6b55082d474346c39de3c5854a61260f7ba9a5cc2fae00d4de4",
+    "note": "content_sha256 為檔案內容的確定性雜湊，不受重新打包時間戳影響；ZIP 位元組雜湊每次建置會變動，以 content_sha256 為準",
     "bytes": 31258,
     "files": 9,
     "palette_colors": 291,

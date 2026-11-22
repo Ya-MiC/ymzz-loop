@@ -59,6 +59,15 @@ def validate() -> None:
                 raise ValueError(f"商品包疑似含密鑰：{relative}")
 
 
+def content_sha256() -> str:
+    """Deterministic digest over packaged files, independent of zip timestamps."""
+    digest = hashlib.sha256()
+    for relative in sorted(INCLUDED):
+        digest.update(relative.encode("utf-8"))
+        digest.update(hashlib.sha256((SOURCE / relative).read_bytes()).digest())
+    return digest.hexdigest()
+
+
 def package(output: Path) -> dict:
     validate()
     output.parent.mkdir(parents=True, exist_ok=True)
@@ -74,6 +83,7 @@ def package(output: Path) -> dict:
     return {
         "zip": str(output),
         "sha256": hashlib.sha256(output.read_bytes()).hexdigest(),
+        "content_sha256": content_sha256(),
         "bytes": output.stat().st_size,
         "files": len(INCLUDED),
         "palette_colors": 291,

@@ -3,12 +3,13 @@
 ## 1. 现在已就绪
 
 1. Skill 源目录：`skills/yanming-zhanzhen-album-beads/`
-2. 上传 ZIP：`E:\Workbuddy_data\2026-11-22-18-19-55\yanming-zhanzhen-album-beads-skillpay.zip`
+2. 上传 ZIP：`E:\Workbuddy_data\2026-11-22-18-19-55\晏銘湛箴_畫冊_拼豆_SkillPay_upload.zip`（9 個檔案，內容雜湊 `9e82348a8081d6b55082d474346c39de3c5854a61260f7ba9a5cc2fae00d4de4`）。
 3. GitHub 分支：`product`
-4. 提交：`b98e31233308930d48c1da2f757ef066edab4535`
+4. 提交：`c060d8a0e03aa903d14939b1654ae08888940e3b`
 5. 主 CI：成功
 6. Skill 打包工作流：成功
 7. 示例与参赛文案：`skills/yanming-zhanzhen-album-beads/submission/`
+8. 零安装离线版：`skills/yanming-zhanzhen-album-beads/tools/album-beads.html`
 
 ## 2. SkillPay 上架
 
