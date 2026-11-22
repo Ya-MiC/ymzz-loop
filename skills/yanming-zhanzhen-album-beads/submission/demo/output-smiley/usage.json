@@ -1,0 +1,198 @@
+{
+  "schema_version": "1.0",
+  "product": "晏銘湛箴_畫冊_拼豆",
+  "created_at": "2026-11-22T11:48:40.063201+00:00",
+  "source": {
+    "file_name": "source-smiley.png",
+    "sha256": "7141f3af494be90995fbf352d7892e8d94240ab2af9f101952296436b069ca38",
+    "format": "PNG",
+    "width_px": 96,
+    "height_px": 96,
+    "source_pixels": 9216
+  },
+  "settings": {
+    "palette": "classic221",
+    "palette_candidates": 221,
+    "max_colors": 12,
+    "bead_mm": 5.0,
+    "background": "#FFFFFF",
+    "alpha_threshold": 128,
+    "pack_size_per_color": 1000,
+    "spare_percent": 10.0
+  },
+  "local_usage": {
+    "conversion_count": 1,
+    "grid_width": 32,
+    "grid_height": 32,
+    "grid_cells": 1024,
+    "placed_beads": 1024,
+    "blank_cells": 0,
+    "used_mard_colors": 12,
+    "estimated_width_cm": 16.0,
+    "estimated_height_cm": 16.0,
+    "board_width": 29,
+    "board_height": 29,
+    "board_columns": 2,
+    "board_rows": 2,
+    "estimated_boards": 4,
+    "purchase_beads_including_spare": 1133,
+    "estimated_packs": 12
+  },
+  "match_quality": {
+    "metric": "CIEDE2000",
+    "mean_delta_e00": 2.1571,
+    "max_delta_e00": 34.7808,
+    "cells_delta_e00_over_10": 26
+  },
+  "machine_pay": {
+    "status": "not_connected",
+    "billable": false,
+    "note": "本地用量僅供材料與產品統計；未接商家服務端，不代表 SkillPay 或 Machine Pay 已扣費。"
+  },
+  "materials": [
+    {
+      "mard_code": "A1",
+      "series": "黃橙",
+      "finish": "classic",
+      "mard_reference_hex": "#F9F0CD",
+      "bead_count": 487,
+      "percent": 47.5586,
+      "spare_beads": 49,
+      "purchase_beads": 536,
+      "pack_size": 1000,
+      "packs_to_buy": 1
+    },
+    {
+      "mard_code": "A5",
+      "series": "黃橙",
+      "finish": "classic",
+      "mard_reference_hex": "#F4D738",
+      "bead_count": 331,
+      "percent": 32.3242,
+      "spare_beads": 34,
+      "purchase_beads": 365,
+      "pack_size": 1000,
+      "packs_to_buy": 1
+    },
+    {
+      "mard_code": "A8",
+      "series": "黃橙",
+      "finish": "classic",
+      "mard_reference_hex": "#EACA49",
+      "bead_count": 31,
+      "percent": 3.0273,
+      "spare_beads": 4,
+      "purchase_beads": 35,
+      "pack_size": 1000,
+      "packs_to_buy": 1
+    },
+    {
+      "mard_code": "H21",
+      "series": "黑白灰",
+      "finish": "classic",
+      "mard_reference_hex": "#F7F3E4",
+      "bead_count": 31,
+      "percent": 3.0273,
+      "spare_beads": 4,
+      "purchase_beads": 35,
+      "pack_size": 1000,
+      "packs_to_buy": 1
+    },
+    {
+      "mard_code": "A4",
+      "series": "黃橙",
+      "finish": "classic",
+      "mard_reference_hex": "#FFE953",
+      "bead_count": 26,
+      "percent": 2.5391,
+      "spare_beads": 3,
+      "purchase_beads": 29,
+      "pack_size": 1000,
+      "packs_to_buy": 1
+    },
+    {
+      "mard_code": "H7",
+      "series": "黑白灰",
+      "finish": "classic",
+      "mard_reference_hex": "#000000",
+      "bead_count": 24,
+      "percent": 2.3438,
+      "spare_beads": 3,
+      "purchase_beads": 27,
+      "pack_size": 1000,
+      "packs_to_buy": 1
+    },
+    {
+      "mard_code": "A17",
+      "series": "黃橙",
+      "finish": "classic",
+      "mard_reference_hex": "#FFE36E",
+      "bead_count": 22,
+      "percent": 2.1484,
+      "spare_beads": 3,
+      "purchase_beads": 25,
+      "pack_size": 1000,
+      "packs_to_buy": 1
+    },
+    {
+      "mard_code": "A22",
+      "series": "黃橙",
+      "finish": "classic",
+      "mard_reference_hex": "#FFF3A4",
+      "bead_count": 19,
+      "percent": 1.8555,
+      "spare_beads": 2,
+      "purchase_beads": 21,
+      "pack_size": 1000,
+      "packs_to_buy": 1
+    },
+    {
+      "mard_code": "F5",
+      "series": "紅",
+      "finish": "classic",
+      "mard_reference_hex": "#D80127",
+      "bead_count": 19,
+      "percent": 1.8555,
+      "spare_beads": 2,
+      "purchase_beads": 21,
+      "pack_size": 1000,
+      "packs_to_buy": 1
+    },
+    {
+      "mard_code": "G15",
+      "series": "棕膚",
+      "finish": "classic",
+      "mard_reference_hex": "#FCF9E0",
+      "bead_count": 18,
+      "percent": 1.7578,
+      "spare_beads": 2,
+      "purchase_beads": 20,
+      "pack_size": 1000,
+      "packs_to_buy": 1
+    },
+    {
+      "mard_code": "F13",
+      "series": "紅",
+      "finish": "classic",
+      "mard_reference_hex": "#DD422F",
+      "bead_count": 12,
+      "percent": 1.1719,
+      "spare_beads": 2,
+      "purchase_beads": 14,
+      "pack_size": 1000,
+      "packs_to_buy": 1
+    },
+    {
+      "mard_code": "A21",
+      "series": "黃橙",
+      "finish": "classic",
+      "mard_reference_hex": "#FFE395",
+      "bead_count": 4,
+      "percent": 0.3906,
+      "spare_beads": 1,
+      "purchase_beads": 5,
+      "pack_size": 1000,
+      "packs_to_buy": 1
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "schema_version": "1.0",
+  "product_name": "晏銘湛箴_畫冊_拼豆",
+  "competition": "PAYATHON 2026",
+  "recommended_track": "Skill Pay",
+  "recommended_sale": {
+    "type": "buyout",
+    "price_cny": "0.99",
+    "user_confirmed": false
+  },
+  "repository": {
+    "url": "https://github.com/Ya-MiC/ymzz-loop",
+    "branch": "product",
+    "commit": "b98e31233308930d48c1da2f757ef066edab4535"
+  },
+  "verification": {
+    "main_ci": "https://github.com/Ya-MiC/ymzz-loop/actions/runs/45011883387",
+    "skill_package_workflow": "https://github.com/Ya-MiC/ymzz-loop/actions/runs/45011883467",
+    "python_tests": "5 passed",
+    "node_regression": "85 passed, 0 failed, 2 skipped by local git-ref context",
+    "mard_csv_sha256": "108a0118bc209e4a74fbfc2433c20a3b8ac6e8b91be0bbd412a1636ee05fb12b"
+  },
+  "upload_package": {
+    "local_path": "E:/Workbuddy_data/2026-11-22-18-19-55/yanming-zhanzhen-album-beads-skillpay.zip",
+    "sha256": "76187ad5f858ae21d97e9c5395f81cc3f4e2a4566828ea4f1f56e88feb1b5326",
+    "files": 7,
+    "palette_colors": 291
+  },
+  "submission_status": "ready_for_owner_login_not_submitted",
+  "official_deadlines": {
+    "checked_on": "2026-11-22",
+    "registration_ends": "2026-12-01T23:59:59+08:00",
+    "work_submission_ends": "2026-12-09T23:59:59+08:00"
+  }
+}

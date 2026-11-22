@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#F7F3E8"/>
+  <path d="M92 122 H434 M92 122 V278" fill="none" stroke="#C88135" stroke-width="8" stroke-linecap="square"/>
+  <text x="92" y="102" font-family="Noto Sans CJK TC, Microsoft JhengHei, sans-serif" font-size="28" fill="#697D80" letter-spacing="4">YMZZ ALBUM BEADS</text>
+  <text x="88" y="226" font-family="Noto Sans CJK TC, Microsoft JhengHei, sans-serif" font-size="56" font-weight="700" fill="#1F2A2A">晏銘湛箴_畫冊_拼豆</text>
+  <text x="92" y="292" font-family="Noto Sans CJK TC, Microsoft JhengHei, sans-serif" font-size="28" fill="#4B5550">照片 → MARD 色號 → 圖紙與材料清單</text>
+  <g font-family="Arial, sans-serif" font-size="20" fill="#697D80">
+    <text x="94" y="386">LOCAL IMAGE PROCESSING</text>
+    <text x="94" y="426">CIEDE2000 COLOR MATCHING</text>
+    <text x="94" y="466">MATERIAL COUNT + SVG/PNG EXPORT</text>
+  </g>
+  <path d="M92 536 H332 V576 H412" fill="none" stroke="#1F2A2A" stroke-width="4"/>
+  <text x="94" y="568" font-family="Arial, sans-serif" font-size="22" fill="#1F2A2A">SKILL PAY · PAYATHON 2026</text>
+  <g transform="translate(640 82)" shape-rendering="crispEdges">
+    <rect x="0" y="0" width="420" height="420" rx="10" fill="#FFFFFF" stroke="#D8D2C2"/>
+    <g font-family="Arial, sans-serif" font-size="13" font-weight="700" text-anchor="middle" dominant-baseline="middle">
+      <rect x="32" y="32" width="52" height="52" fill="#FAF4C8" stroke="#C8C2B4"/><text x="58" y="58" fill="#4B4438">A1</text>
+      <rect x="84" y="32" width="52" height="52" fill="#F4D738" stroke="#C8C2B4"/><text x="110" y="58" fill="#4B4438">A5</text>
+      <rect x="136" y="32" width="52" height="52" fill="#8AA386" stroke="#C8C2B4"/><text x="162" y="58" fill="#1F2A2A">M2</text>
+      <rect x="188" y="32" width="52" height="52" fill="#697D80" stroke="#C8C2B4"/><text x="214" y="58" fill="#FFFFFF">M3</text>
+      <rect x="240" y="32" width="52" height="52" fill="#D80127" stroke="#C8C2B4"/><text x="266" y="58" fill="#FFFFFF">F5</text>
+      <rect x="292" y="32" width="52" height="52" fill="#000000" stroke="#C8C2B4"/><text x="318" y="58" fill="#FFFFFF">H7</text>
+      <rect x="32" y="84" width="104" height="104" fill="#8AA386" stroke="#C8C2B4"/>
+      <rect x="136" y="84" width="104" height="52" fill="#BCC6B8" stroke="#C8C2B4"/>
+      <rect x="240" y="84" width="104" height="104" fill="#F4D738" stroke="#C8C2B4"/>
+      <rect x="32" y="188" width="52" height="104" fill="#697D80" stroke="#C8C2B4"/>
+      <rect x="84" y="188" width="104" height="104" fill="#FAF4C8" stroke="#C8C2B4"/>
+      <rect x="188" y="136" width="52" height="52" fill="#111111" stroke="#C8C2B4"/>
+      <rect x="188" y="188" width="156" height="52" fill="#D80127" stroke="#C8C2B4"/>
+      <rect x="32" y="292" width="104" height="52" fill="#BCC6B8" stroke="#C8C2B4"/>
+      <rect x="136" y="292" width="104" height="52" fill="#697D80" stroke="#C8C2B4"/>
+      <rect x="240" y="292" width="104" height="52" fill="#FAF4C8" stroke="#C8C2B4"/>
+      <path d="M62 384 H210 V404 H318" fill="none" stroke="#C88135" stroke-width="5"/>
+    </g>
+  </g>
+</svg>
