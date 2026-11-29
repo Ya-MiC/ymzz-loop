@@ -4946,3 +4946,5 @@ html .dialfoot dd,html .dialfoot dd bdi,html #nextIn,html th.rd,html td.rd{
 html .dialfoot dd,html .dialfoot dd bdi,html #nextIn{
   font-size:var(--t-base)!important;
 }
+/* headings sans too (owner decision 11-29): display = body family in every language */
+:root,:lang(zh-CN),:lang(ko),:lang(ar),html[data-palette]{--f-display:var(--f-body)}
