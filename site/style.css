@@ -2558,7 +2558,7 @@ html[data-theme=dark], [data-theme=dark]{
   --ink-2: #D4CEC3;
 }
 
-/* --- Live 24h dial (v1.2 restored) --- */
+/* --- Live 12h dial (one ring, one dot) --- */
 .mono{font-family:var(--f-mono), ui-monospace, monospace;font-variant-numeric:tabular-nums;letter-spacing:.02em}
 .dialp{
   display:flex;flex-direction:column;justify-content:space-between;gap:var(--s4);
@@ -2566,13 +2566,14 @@ html[data-theme=dark], [data-theme=dark]{
 }
 .dial{position:relative;inline-size:min(100%,22rem);aspect-ratio:1;margin-inline:auto}
 .dial svg{inline-size:100%;block-size:100%;overflow:visible}
-.dial line{stroke:var(--ink);stroke-width:.35;opacity:.32}
-.dial line.h{opacity:.62;stroke-width:.65}
-.dial line.now{stroke:var(--cocoa, var(--accent-warm));opacity:1;stroke-width:1.15}
-.dial line.rem{stroke:var(--accent-warm, #7d6aa8);opacity:1;stroke-width:1.15}
-.dial text{font:500 5px var(--f-mono);fill:var(--ink-3);text-anchor:middle;dominant-baseline:middle}
-.dial text.rem{fill:var(--accent-warm, #7d6aa8);font-weight:700}
-.dial .arc{fill:none;stroke:url(#arcg);stroke-width:6;stroke-linecap:round;opacity:.9}
+/* 12 h = 360° — one soft halo ring + one dot (no numerals, no glow filter) */
+.dial .s1{stop-color:var(--accent)}.dial .s2{stop-color:var(--accent-warm)}.dial .s3{stop-color:var(--accent-soft)}
+.dial .halo{fill:none;stroke:url(#arcg);stroke-width:15;opacity:.16}
+.dial .ring{fill:none;stroke:url(#arcg);stroke-width:5;opacity:.62}
+.dial .hair{fill:none;stroke:var(--ink);stroke-width:.4;opacity:.14}
+.dial .dot{fill:var(--cocoa, var(--accent-warm));stroke:var(--panel, #fff);stroke-width:1.4}
+.dial .dot-soft{fill:var(--cocoa, var(--accent-warm));opacity:.16}
+.tzname.tz-diff::after{content:"";display:inline-block;vertical-align:.1em;inline-size:.45em;block-size:.45em;margin-inline-start:.4em;border-radius:50%;background:var(--accent-warm)}
 .dial-c{position:absolute;inset:0;display:grid;place-content:center;text-align:center;gap:var(--s1);pointer-events:none}
 .clock{font:500 clamp(2.25rem,4.5vw,3.75rem)/1 var(--f-display);letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:var(--ink)}
 .tzname{justify-content:center;color:var(--ink-3);font-size:var(--t-xs)}
@@ -2585,9 +2586,11 @@ html[data-theme=dark], [data-theme=dark]{
 }
 .dialfoot dd{margin:var(--s1) 0 0;font:500 1.25rem var(--f-display);font-variant-numeric:tabular-nums;color:var(--ink)}
 .dialfoot dt{color:var(--ink-3)}
-[data-theme=dark] .dial line{opacity:.42}
-[data-theme=dark] .dial line.h{opacity:.72}
-[data-theme=dark] .dial text{fill:var(--ink-2)}
+[data-theme=dark] .dial .halo{opacity:.12}
+[data-theme=dark] .dial .ring{opacity:.5}
+[data-theme=dark] .dial .hair{opacity:.2}
+[data-theme=dark] .dial .dot{fill:var(--ink);stroke:var(--panel, #352E25)}
+[data-theme=dark] .dial .dot-soft{fill:var(--ink);opacity:.12}
 
 /* --- Hero = first screen (time urgency). Nav shrink starts on screen 2. --- */
 .hero.hero-urgency{

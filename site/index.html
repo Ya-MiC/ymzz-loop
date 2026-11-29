@@ -230,9 +230,9 @@
   <!-- Screen 1: time urgency — live 24h dial + copy + today page (v1.2 dial restored) -->
   <div class="panel dialp reveal">
     <p class="label mono" data-i18n="dial.local">Your local time</p>
-    <div class="dial" id="dial" aria-hidden="true">
+    <div class="dial" id="dial" role="img" aria-label="07:00 UTC">
       <svg viewBox="-110 -110 220 220" id="dialSvg"></svg>
-      <div class="dial-c"><bdi class="clock" id="clock" aria-live="polite"><span class="clock-h">07</span><span class="clock-colon" aria-hidden="true">:</span><span class="clock-m">00</span></bdi><span class="mono tzname" id="tzName">UTC</span></div>
+      <div class="dial-c" aria-hidden="true"><bdi class="clock" id="clock" aria-live="polite"><span class="clock-h">07</span><span class="clock-colon" aria-hidden="true">:</span><span class="clock-m">00</span></bdi><span class="mono tzname" id="tzName">UTC</span></div>
     </div>
     <dl class="dialfoot">
       <div><dt class="label mono" data-i18n="dial.next">Next review in</dt><dd><bdi id="nextIn">—</bdi></dd></div>
