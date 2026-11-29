@@ -4986,6 +4986,8 @@ html body .flow-sheet td,html body .flow-sheet th{font-size:1em!important}
 html body .vs-table td{font-size:1em!important}
 /* nav links grew 14→16px on phones: tighter pills keep them on one row */
 @media (max-width:30rem){html body .nav .nav-guide{padding-inline:8px}}
+/* footer wordmark: joins the 64px heading step (owner 2026-11-30: long pages ≤ 6 sizes) */
+html body .foot .huge,html body .huge{font-size:var(--t-3xl)!important}
 /* hero h1 sat at 49px, between steps and smaller than the 64px h2s; it now takes the h2 step (bolder weight keeps it first) */
 html body .hero.hero-urgency>.headp h1{font-size:var(--t-3xl)!important}
 
