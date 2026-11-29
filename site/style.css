@@ -4907,3 +4907,42 @@ html[data-theme=dark] .price-vs td.is-us{
   .nav .nav-guide[href="#quickstart"],
   .nav .nav-guide[href="index.html#pricing"]{ display: none; }
 }
+
+/* ===== numeric sizes unified (wenrun loop-editorial §4) =====
+   One look per numeric role; sizes come from the existing --t-* ladder only.
+   No text, no layout, no font-style change: digits stay in the sans stack. */
+:root{
+  --num-hero:var(--t-2xl);          /* clock · date · $0/600/4 */
+  --num-hero-wght:500;
+  --num-index:var(--t-xs);          /* 01 / 02 / 03 markers, calendar days */
+  --num-index-wght:600;
+  --num-feat:tabular-nums lining-nums;
+}
+html[data-theme=dark]{--num-hero-wght:400;--num-index-wght:500}
+html body *{font-variant-numeric:var(--num-feat)!important}
+/* hero figures: one size, one weight, sans digits */
+html .clock,html .clock .clock-h,html .clock .clock-m,
+html .dnum,html .dnum bdi,
+html .stats b,html .stats b bdi,html .stats .count,
+html .price-amt,html .price-amt span{
+  font-family:var(--f-body)!important;
+  font-size:var(--num-hero)!important;
+  font-weight:var(--num-hero-wght)!important;
+  line-height:1!important;
+  letter-spacing:-.02em!important;
+}
+/* index markers: one size everywhere */
+html .qs-n,html .flow-n,html .bn,html .pn,html .week li b,html .hero.hero-urgency .week li b,html #pct{
+  font-family:var(--f-body)!important;
+  font-size:var(--num-index)!important;
+  font-weight:var(--num-index-wght)!important;
+  letter-spacing:.02em!important;
+}
+/* times and dates are not code: sans digits; filenames stay mono */
+html .dialfoot dd,html .dialfoot dd bdi,html #nextIn,html th.rd,html td.rd{
+  font-family:var(--f-body)!important;
+  font-weight:500!important;
+}
+html .dialfoot dd,html .dialfoot dd bdi,html #nextIn{
+  font-size:var(--t-base)!important;
+}
