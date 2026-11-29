@@ -1,9 +1,10 @@
-// SPDX-License-Identifier: MIT · ymzz-loop site — vanilla JS, no dependencies, network: same-origin i18n JSON + optional signup endpoint from config.js
+// SPDX-License-Identifier: MIT · ymzz-loop site — vanilla JS, no dependencies, network: same-origin i18n JSON + optional signup endpoint + optional IP time-zone hint (both off unless set in config.js)
 (() => {
   document.documentElement.classList.add("js");
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const store = { get: (k, d) => { try { return JSON.parse(localStorage.getItem("ymzz:" + k)) ?? d; } catch { return d; } }, set: (k, v) => { try { localStorage.setItem("ymzz:" + k, JSON.stringify(v)); } catch { /* private mode */ } } };
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const CFG_IP_HINT = !!(window.YMZZ_CONFIG && window.YMZZ_CONFIG.IP_TZ_HINT);
   const LANGS = ["en", "zh-Hant", "zh-CN", "ko", "ar"];
   const pick = () => { const q = new URLSearchParams(location.search).get("lang"); if (LANGS.includes(q)) return q; const s = store.get("lang"); if (LANGS.includes(s)) return s;
     const n = (navigator.language || "en").toLowerCase(); return n.startsWith("zh") ? (/(tw|hk|mo|hant)/.test(n) ? "zh-Hant" : "zh-CN") : n.startsWith("ko") ? "ko" : "en"; };
@@ -27,47 +28,59 @@
   }
   drawCities(); if ($("#cities")) setInterval(drawCities, 60000);
 
-  // live 24h dial (visitor's own zone) — reminder default 07:00 UTC · restored from v1.2
-  const NS = "http://www.w3.org/2000/svg";
-  function drawDial() {
-    const svg = $("#dialSvg"); if (!svg) return;
-    const now = new Date(), localMin = now.getHours() * 60 + now.getMinutes();
-    const remUTC = 7 * 60, remLocal = ((remUTC - now.getTimezoneOffset()) % 1440 + 1440) % 1440;
-    const ang = m => (m / 1440) * 360 - 90, pt = (a, r) => [Math.cos(a * Math.PI / 180) * r, Math.sin(a * Math.PI / 180) * r];
-    const cs = getComputedStyle(document.documentElement);
-    const c1 = (cs.getPropertyValue("--accent").trim() || "#B9DDF1");
-    const c2 = (cs.getPropertyValue("--accent-warm").trim() || "#CDBFE0");
-    const c3 = (cs.getPropertyValue("--accent-soft").trim() || "#F4DDE7");
-    let h = `<defs><linearGradient id="arcg" x1="0" x2="1"><stop offset="0" stop-color="${c1}"/><stop offset=".5" stop-color="${c2}"/><stop offset="1" stop-color="${c3}"/></linearGradient></defs>`;
-    for (let i = 0; i < 96; i++) {
-      const m = i * 15, a = ang(m), hour = i % 4 === 0, [x1, y1] = pt(a, hour ? 70 : 76), [x2, y2] = pt(a, 84);
-      h += `<line x1="${x1.toFixed(2)}" y1="${y1.toFixed(2)}" x2="${x2.toFixed(2)}" y2="${y2.toFixed(2)}" class="${hour ? "h" : ""}"/>`;
-      if (hour && (i / 4) % 3 === 0) {
-        const [tx, ty] = pt(a, 93.5);
-        const lab = String(i / 4).padStart(2, "0");
-        h += `<text class="dial-h" x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" dy="0.05em">${lab}</text>`;
+  // live 12-hour dial (visitor's own zone): one ring, one dot — 12 h = 360°, no numerals.
+  // Time zone: the device's Intl zone is authoritative (offline, no permission, follows the OS).
+  // UI language only affects labels, never the zone. Optional IP hint (config IP_TZ_HINT, default off)
+  // only annotates a mismatch; it never moves the clock. Paused while the tab is hidden, re-synced on return.
+  const dial = (() => {
+    const svg = $("#dialSvg"), box = $("#dial"); if (!svg) return { label() {} };
+    svg.innerHTML = `<defs><linearGradient id="arcg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" class="s1"/><stop offset=".5" class="s2"/><stop offset="1" class="s3"/></linearGradient></defs>`
+      + `<circle class="halo" r="84"/><circle class="ring" r="84"/><circle class="hair" r="84"/>`
+      + `<g class="hand" id="dialHand"><circle class="dot-soft" cx="0" cy="-84" r="9"/><circle class="dot" cx="0" cy="-84" r="4.2"/></g>`;
+    const hand = $("#dialHand"), clock = $("#clock"), tzEl = $("#tzName"), next = $("#nextIn");
+    const zone = () => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || "Local"; } catch { return "Local"; } };
+    let timer = 0, lastMin = -1, hhmm = "";
+    const label = () => { if (box && hhmm) box.setAttribute("aria-label", `${t("dial.local")} ${hhmm} · ${zone()}`); };
+    const paint = () => {
+      const now = new Date(), H = now.getHours(), M = now.getMinutes(), S = now.getSeconds() + now.getMilliseconds() / 1000;
+      // 12 h = 720 min = 360°; reduced motion snaps to whole minutes
+      const deg = (((H % 12) * 60 + M + (reduce ? 0 : S / 60)) / 720) * 360;
+      hand.setAttribute("transform", `rotate(${deg.toFixed(3)})`);
+      const minKey = H * 60 + M;
+      if (minKey !== lastMin) {
+        lastMin = minKey;
+        const hh = String(H).padStart(2, "0"), mm = String(M).padStart(2, "0"); hhmm = hh + ":" + mm;
+        const hEl = clock && clock.querySelector(".clock-h"), mEl = clock && clock.querySelector(".clock-m");
+        if (hEl && mEl) { hEl.textContent = hh; mEl.textContent = mm; } else if (clock) clock.textContent = hhmm;
+        if (tzEl) tzEl.textContent = zone();
+        const remLocal = ((7 * 60 - now.getTimezoneOffset()) % 1440 + 1440) % 1440, span = (remLocal - minKey + 1440) % 1440 || 1440;
+        if (next) next.textContent = `${Math.floor(span / 60)}h ${String(span % 60).padStart(2, "0")}m`;
+        label();
       }
-    }
-    let span = (remLocal - localMin + 1440) % 1440 || 1440;
-    const a0 = ang(localMin), a1 = ang(localMin + span), [sx, sy] = pt(a0, 58), [ex, ey] = pt(a1, 58);
-    h += `<path class="arc" d="M${sx.toFixed(2)} ${sy.toFixed(2)} A58 58 0 ${span > 720 ? 1 : 0} 1 ${ex.toFixed(2)} ${ey.toFixed(2)}"/>`;
-    const [nx, ny] = pt(a0, 100), [rx, ry] = pt(ang(remLocal), 100), [rt, rty] = pt(ang(remLocal), 106);
-    h += `<line class="now" x1="${(nx*.62).toFixed(2)}" y1="${(ny*.62).toFixed(2)}" x2="${nx.toFixed(2)}" y2="${ny.toFixed(2)}"/><line class="rem" x1="${(rx * .66).toFixed(2)}" y1="${(ry * .66).toFixed(2)}" x2="${rx.toFixed(2)}" y2="${ry.toFixed(2)}"/><text class="rem" x="${rt.toFixed(1)}" y="${rty.toFixed(1)}">●</text>`;
-    svg.innerHTML = h;
-    const clock = $("#clock"), tz = $("#tzName"), next = $("#nextIn");
-    if (clock) {
-      const hh = String(now.getHours()).padStart(2, "0");
-      const mm = String(now.getMinutes()).padStart(2, "0");
-      const hEl = clock.querySelector(".clock-h");
-      const mEl = clock.querySelector(".clock-m");
-      if (hEl && mEl) { hEl.textContent = hh; mEl.textContent = mm; }
-      else clock.textContent = hh + ":" + mm;
-    }
-    if (tz) tz.textContent = Intl.DateTimeFormat().resolvedOptions().timeZone || "Local";
-    if (next) next.textContent = `${Math.floor(span / 60)}h ${String(span % 60).padStart(2, "0")}m`;
-  }
+      return now;
+    };
+    // self-correcting scheduler: every tick re-reads the wall clock and aims at the next boundary → no drift
+    const loop = () => { const now = paint(), ms = now.getTime(); const step = reduce ? 60000 : 1000; timer = setTimeout(loop, step - (ms % step) + 5); };
+    const stop = () => { clearTimeout(timer); timer = 0; };
+    const resync = () => { stop(); lastMin = -1; loop(); };
+    document.addEventListener("visibilitychange", () => document.hidden ? stop() : resync());
+    addEventListener("pageshow", resync); addEventListener("focus", () => { if (!document.hidden) resync(); });
+    resync();
+    // optional IP time-zone hint — off by default (privacy copy promises no third-party calls). Fails silently.
+    if (CFG_IP_HINT && tzEl && "fetch" in window) setTimeout(async () => {
+      const off = z => { try { return new Intl.DateTimeFormat("en-US", { timeZone: z, timeZoneName: "longOffset" }).formatToParts(new Date()).find(p => p.type === "timeZoneName").value; } catch { return ""; } };
+      let ipZ = ""; try { ipZ = sessionStorage.getItem("ymzz:ipTz") || ""; } catch {}
+      for (const [u, pickZ] of [["https://get.geojs.io/v1/ip/geo.json", j => j.timezone], ["https://ipwho.is/?fields=timezone", j => j.timezone && j.timezone.id]]) {
+        if (ipZ) break;
+        try { const ac = new AbortController(), k = setTimeout(() => ac.abort(), 2500); const r = await fetch(u, { signal: ac.signal, credentials: "omit", referrerPolicy: "no-referrer" }); clearTimeout(k); if (r.ok) ipZ = String(pickZ(await r.json()) || ""); } catch { /* offline / blocked: ignore */ }
+      }
+      if (!ipZ || !off(ipZ)) return;
+      try { sessionStorage.setItem("ymzz:ipTz", ipZ); } catch {}
+      if (off(ipZ) !== off(zone())) { tzEl.dataset.ipTz = ipZ; tzEl.title = `IP: ${ipZ} · device: ${zone()}`; tzEl.classList.add("tz-diff"); }
+    }, 1200);
+    return { label };
+  })();
   try { document.fonts && document.fonts.load('500 1em "JetBrains Mono"'); document.fonts.load('500 2.5rem Fraunces'); } catch {}
-  drawDial(); setInterval(drawDial, reduce ? 60000 : 30000);
 
 
   // preloader: brief, skippable, reduced-motion aware; content stays in DOM for crawlers / no-JS
@@ -110,7 +123,7 @@
       const span = a.querySelector("span");
       if (span && key) span.textContent = t(key);
     });
-    renderStatic(); renderSteps(); renderPanel(); setTheme(document.documentElement.dataset.theme); if (window.__ymzzTodoRender) window.__ymzzTodoRender(); if (window.__ymzzHoldRender) window.__ymzzHoldRender();
+    renderStatic(); renderSteps(); renderPanel(); setTheme(document.documentElement.dataset.theme); if (window.__ymzzTodoRender) window.__ymzzTodoRender(); if (window.__ymzzHoldRender) window.__ymzzHoldRender(); dial.label();
   };
   $("#lang").onchange = e => { lang = e.target.value; store.set("lang", lang); apply(); };
 
