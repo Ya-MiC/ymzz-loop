@@ -4907,3 +4907,519 @@ html[data-theme=dark] .price-vs td.is-us{
   .nav .nav-guide[href="#quickstart"],
   .nav .nav-guide[href="index.html#pricing"]{ display: none; }
 }
+
+/* ===== numeric sizes unified (wenrun loop-editorial §4) =====
+   One look per numeric role; sizes come from the existing --t-* ladder only.
+   No text, no layout, no font-style change: digits stay in the sans stack. */
+:root{
+  --num-hero:var(--t-2xl);          /* clock · date · $0/600/4 */
+  --num-hero-wght:500;
+  --num-index:var(--t-xs);          /* 01 / 02 / 03 markers, calendar days */
+  --num-index-wght:600;
+  --num-feat:tabular-nums lining-nums;
+}
+html[data-theme=dark]{--num-hero-wght:400;--num-index-wght:500}
+html body *{font-variant-numeric:var(--num-feat)!important}
+/* hero figures: one size, one weight, sans digits */
+html .clock,html .clock .clock-h,html .clock .clock-m,
+html .dnum,html .dnum bdi,
+html .stats b,html .stats b bdi,html .stats .count,
+html .price-amt,html .price-amt span{
+  font-family:var(--f-body)!important;
+  font-size:var(--num-hero)!important;
+  font-weight:var(--num-hero-wght)!important;
+  line-height:1!important;
+  letter-spacing:-.02em!important;
+}
+/* index markers: one size everywhere */
+html .qs-n,html .flow-n,html .bn,html .pn,html .week li b,html .hero.hero-urgency .week li b,html #pct{
+  font-family:var(--f-body)!important;
+  font-size:var(--num-index)!important;
+  font-weight:var(--num-index-wght)!important;
+  letter-spacing:.02em!important;
+}
+/* times and dates are not code: sans digits; filenames stay mono */
+html .dialfoot dd,html .dialfoot dd bdi,html #nextIn,html th.rd,html td.rd{
+  font-family:var(--f-body)!important;
+  font-weight:500!important;
+}
+html .dialfoot dd,html .dialfoot dd bdi,html #nextIn{
+  font-size:var(--t-base)!important;
+}
+/* headings sans too (owner decision 11-29): display = body family in every language */
+:root,:lang(zh-CN),:lang(ko),:lang(ar),html[data-palette]{--f-display:var(--f-body)}
+
+/* ===== Ludi alignment (ymzz-wenrun-design-skill references/loop-editorial.md §4) ===== */
+/* ===== Ludi type ladder: 7 sizes, neighbours ≥ 4px apart at 360px and 1440px, whole px =====
+   (Ludi-Herry desktop-agent-ui SKILL.md §6, b-end 01-design-tokens… 「消滅只差 1–2px 的層級」, 12px minimum) */
+:root{
+  --t-xs:clamp(0.75rem,calc(0.75rem + 1 * (100vw - 360px) / 1080),0.8125rem);  /* 12→13px 標籤、索引、圖說 */
+  --t-base:clamp(1rem,calc(1rem + 1 * (100vw - 360px) / 1080),1.0625rem);  /* 16→17px 正文；原 --t-sm 15px 併入 */
+  --t-lg:clamp(1.25rem,calc(1.25rem + 1 * (100vw - 360px) / 1080),1.3125rem);  /* 20→21px 卡片標題 h3 */
+  --t-xl:clamp(1.5rem,calc(1.5rem + 4 * (100vw - 360px) / 1080),1.75rem);  /* 24→28px 小節標題 */
+  --t-2xl:clamp(1.75rem,calc(1.75rem + 12 * (100vw - 360px) / 1080),2.5rem);  /* 28→40px 區塊 h2、首屏大數字 */
+  --t-3xl:clamp(2.25rem,calc(2.25rem + 28 * (100vw - 360px) / 1080),4rem);  /* 36→64px 寬頁 h2、子頁 h1 */
+  --t-4xl:clamp(2.75rem,calc(2.75rem + 44 * (100vw - 360px) / 1080),5.5rem);  /* 44→88px 首頁 h1、頁尾大字 */
+  --t-sm:var(--t-base);
+}
+@supports (font-size:round(nearest,1px,1px)){:root{
+  --t-xs:round(nearest,clamp(0.75rem,calc(0.75rem + 1 * (100vw - 360px) / 1080),0.8125rem),1px);
+  --t-base:round(nearest,clamp(1rem,calc(1rem + 1 * (100vw - 360px) / 1080),1.0625rem),1px);
+  --t-lg:round(nearest,clamp(1.25rem,calc(1.25rem + 1 * (100vw - 360px) / 1080),1.3125rem),1px);
+  --t-xl:round(nearest,clamp(1.5rem,calc(1.5rem + 4 * (100vw - 360px) / 1080),1.75rem),1px);
+  --t-2xl:round(nearest,clamp(1.75rem,calc(1.75rem + 12 * (100vw - 360px) / 1080),2.5rem),1px);
+  --t-3xl:round(nearest,clamp(2.25rem,calc(2.25rem + 28 * (100vw - 360px) / 1080),4rem),1px);
+  --t-4xl:round(nearest,clamp(2.75rem,calc(2.75rem + 44 * (100vw - 360px) / 1080),5.5rem),1px);
+}}
+/* sizes that sat between ladder steps snap to the nearest step; 12px floor */
+html body .big{font-size:var(--t-lg)!important}
+html body .op,html body .headp .op{font-size:var(--t-lg)!important}
+html body .chip-mock .mock-note{font-size:var(--t-xs)!important}
+html body .tzname,html body .dial-c .tzname{font-size:var(--t-xs)!important}
+html body :not(pre)>code:not(.fname){font-size:1em}
+/* code blocks: one caption step */
+html body pre,html body pre code{font-size:var(--t-xs)!important}
+/* the sample spreadsheet is a miniature: one caption step, cells inherit it */
+html body .flow-sheet{font-size:var(--t-xs)!important}
+html body .flow-sheet td,html body .flow-sheet th{font-size:1em!important}
+/* comparison cells were .96em of the header row; same step as the header now */
+html body .vs-table td{font-size:1em!important}
+/* nav links grew 14→16px on phones: tighter pills keep them on one row */
+@media (max-width:30rem){html body .nav .nav-guide{padding-inline:8px}}
+/* footer wordmark: joins the 64px heading step (owner 2026-11-30: long pages ≤ 6 sizes) */
+html body .foot .huge,html body .huge{font-size:var(--t-3xl)!important}
+/* hero h1 sat at 49px, between steps and smaller than the 64px h2s; it now takes the h2 step (bolder weight keeps it first) */
+html body .hero.hero-urgency>.headp h1{font-size:var(--t-3xl)!important}
+
+/* ===== ludi 4px grid snap (generated by ludigrid.py; do not edit by hand) ===== */
+@supports (padding:round(nearest,1px,4px)){
+:where(p,ol,ul,dl,dd,figure,blockquote,pre,h1,h2,h3,h4,h5,h6,hr,fieldset){margin-block:round(nearest,1em,4px)}
+:where(ol,ul){padding-inline-start:round(nearest,2.5em,4px)}
+:where(button){padding-block:0;padding-inline:8px}
+:where(input,select,textarea){padding:4px}
+:where(input[type=checkbox],input[type=radio]){margin:4px}
+:where(td,th){padding:0}
+body{padding-block-start:round(nearest,.2rem,4px)}
+.skip:focus{padding:round(nearest,var(--s2),4px) round(nearest,var(--s4),4px)}
+h2{margin-block:round(nearest,var(--s3),4px) round(nearest,var(--s6),4px)}
+p{margin-block:0 round(nearest,var(--s4),4px)}
+.label{gap:round(nearest,var(--s2),4px)}
+.nav{gap:round(nearest,var(--s2),4px) round(nearest,var(--s5),4px);margin-block-end:round(nearest,var(--frame),4px);padding:round(nearest,var(--s2),4px) round(nearest,var(--s2),4px) round(nearest,var(--s2),4px) round(nearest,var(--s5),4px);padding-inline:round(nearest,var(--s5),4px) round(nearest,var(--s2),4px)}
+.brand{gap:round(nearest,var(--s2),4px)}
+.links{gap:0 round(nearest,var(--s5),4px)}
+.links a{padding-block:round(nearest,var(--s3),4px)}
+.tools{gap:round(nearest,var(--s2),4px)}
+.chip{gap:round(nearest,var(--s2),4px);padding-inline:round(nearest,var(--s4),4px)}
+.panel{padding:round(nearest,var(--pad),4px)}
+.sec{margin-block-start:round(nearest,var(--frame),4px)}
+.bezel{padding:round(nearest,var(--rim),4px)}
+.hero{gap:round(nearest,var(--frame),4px)}
+.headp{gap:round(nearest,var(--s5),4px)}
+.headp h1{margin-block-start:round(nearest,clamp(12rem,22vh,15rem),4px)}
+h1 .l2{padding-block-end:round(nearest,.06em,4px)}
+.cta{gap:round(nearest,var(--s3),4px)}
+.btn{gap:round(nearest,var(--s2),4px);padding-inline:round(nearest,var(--s5),4px)}
+.stats{gap:round(nearest,var(--s4),4px) round(nearest,clamp(1.5rem,4vw,3.5rem),4px);padding:round(nearest,var(--s5),4px) 0 0}
+.fc{padding:round(nearest,var(--s4),4px)}
+.ft{margin-block:round(nearest,var(--s1),4px) !important}
+.fc .bar{margin-block-start:round(nearest,var(--s2),4px)}
+.intro{gap:round(nearest,clamp(2rem,6vw,6rem),4px)}
+.facts{gap:round(nearest,var(--s3),4px)}
+.facts .bezel>div{padding:round(nearest,var(--s5),4px)}
+.facts dt{gap:round(nearest,var(--s2),4px);margin-block-end:round(nearest,var(--s1),4px)}
+.head{padding:round(nearest,var(--pad),4px) round(nearest,var(--pad),4px) round(nearest,var(--s5),4px)}
+.bento{gap:round(nearest,var(--frame),4px)}
+.tile{gap:round(nearest,var(--s4),4px);padding:round(nearest,clamp(1.25rem,2.4vw,2.25rem),4px)}
+.tile header{gap:round(nearest,var(--s2),4px)}
+.t-code{column-gap:round(nearest,clamp(1.5rem,4vw,4rem),4px)}
+.paper{padding:round(nearest,clamp(1rem,2vw,1.5rem),4px)}
+.notion{margin-inline:round(nearest,var(--s2),4px)}
+.props{gap:round(nearest,var(--s1),4px) round(nearest,var(--s5),4px);margin:0 0 round(nearest,var(--s3),4px)}
+.pill{padding:0 round(nearest,var(--s2),4px)}
+.secn{margin-block:round(nearest,var(--s3),4px) round(nearest,var(--s1),4px)}
+.line{padding-block-end:round(nearest,var(--s1),4px)}
+.mail .from{gap:round(nearest,var(--s2),4px)}
+.sheet th,.sheet td{padding:round(nearest,var(--s2),4px) round(nearest,var(--s3),4px)}
+.cities{gap:round(nearest,var(--s2),4px)}
+.cities li{gap:round(nearest,var(--s3),4px);padding:round(nearest,var(--s3),4px) round(nearest,var(--s4),4px)}
+.holds{gap:round(nearest,var(--s2),4px)}
+.holds div{gap:round(nearest,var(--s3),4px)}
+.code{padding:round(nearest,var(--s5),4px)}
+.ba{gap:round(nearest,var(--s5),4px)}
+.bacols{gap:round(nearest,var(--frame),4px)}
+.col{padding:round(nearest,clamp(1.5rem,3vw,2.5rem),4px)}
+.col ul{margin:round(nearest,var(--s4),4px) 0 0;padding-inline-start:round(nearest,1.1em,4px)}
+.col li{margin-block:round(nearest,var(--s2),4px)}
+.stage{gap:round(nearest,clamp(2rem,6vw,6rem),4px);padding:round(nearest,var(--pad),4px)}
+.sticky{gap:round(nearest,var(--s4),4px)}
+.bign{margin-block-start:round(nearest,var(--s4),4px)}
+.story{gap:round(nearest,var(--s5),4px)}
+.story li{gap:round(nearest,var(--s3),4px);padding:round(nearest,clamp(1.5rem,3vw,2.5rem),4px)}
+.sub{margin-block:round(nearest,calc(-1*var(--s4)),4px) round(nearest,var(--s6),4px)}
+.progress{margin-block-end:round(nearest,var(--s6),4px)}
+.tut-body{gap:round(nearest,var(--s6),4px)}
+.steps{gap:round(nearest,var(--s1),4px)}
+.steps button{gap:round(nearest,var(--s3),4px);padding:round(nearest,var(--s2),4px) round(nearest,var(--s3),4px)}
+.tpanel{padding:round(nearest,clamp(1.5rem,3vw,2.75rem),4px)}
+.tpanel h3{margin-block:round(nearest,var(--s2),4px) round(nearest,var(--s4),4px)}
+.tpanel ol,.tpanel ul{padding-inline-start:round(nearest,1.3em,4px)}
+.tpanel li{margin-block:round(nearest,var(--s2),4px)}
+.tpanel pre{padding:round(nearest,var(--s4),4px);padding-block-start:round(nearest,var(--s7),4px)}
+.copy{gap:round(nearest,var(--s1),4px);padding:0 round(nearest,var(--s3),4px)}
+.row{gap:round(nearest,var(--s4),4px);margin-block:round(nearest,var(--s4),4px)}
+.row label{gap:round(nearest,var(--s1),4px)}
+.row select,.row input{padding-inline:round(nearest,var(--s3),4px)}
+.acts{gap:round(nearest,var(--s3),4px);margin-block-start:round(nearest,var(--s5),4px)}
+.acts button{gap:round(nearest,var(--s2),4px);padding-inline:round(nearest,var(--s5),4px)}
+.trouble{margin-block-start:round(nearest,var(--s5),4px);padding:round(nearest,var(--s4),4px);gap:round(nearest,var(--s3),4px)}
+.twin{gap:round(nearest,var(--frame),4px)}
+summary{gap:round(nearest,var(--s4),4px)}
+details p{margin:0 0 round(nearest,var(--s4),4px)}
+.foot{margin-block-start:round(nearest,var(--frame),4px);padding:round(nearest,clamp(3rem,8vw,6rem),4px) round(nearest,var(--pad),4px) round(nearest,var(--s7),4px)}
+.huge{margin-block-end:round(nearest,var(--s6),4px) !important}
+.swatches{gap:round(nearest,var(--s2),4px);margin-block-end:round(nearest,var(--s5),4px)}
+@media (max-width:68rem){
+.headp h1{margin-block-start:round(nearest,var(--s7),4px)}
+}
+.dayp{gap:round(nearest,var(--s5),4px)}
+.daycard{padding:round(nearest,clamp(1.25rem,3vw,2.25rem),4px)}
+.dmo{margin-block-end:round(nearest,var(--s5),4px) !important}
+.week{padding:round(nearest,var(--s4),4px) 0 0;gap:round(nearest,var(--s1),4px)}
+.week li{gap:round(nearest,var(--s1),4px)}
+.prompts{gap:round(nearest,var(--s2),4px)}
+.prompts li{gap:round(nearest,var(--s3),4px);padding-block:round(nearest,var(--s2),4px)}
+.marquee{margin-block-start:round(nearest,var(--frame),4px);padding-block:round(nearest,clamp(1rem,2.4vw,1.75rem),4px)}
+.mq-list li{gap:round(nearest,var(--s4),4px);padding-inline:round(nearest,clamp(1rem,2.5vw,2rem),4px)}
+.join{gap:round(nearest,clamp(1.5rem,4vw,4rem),4px)}
+.signup{gap:round(nearest,var(--s5),4px)}
+.fld{gap:round(nearest,var(--s2),4px)}
+.fld input{padding-inline:round(nearest,var(--s4),4px)}
+.tags{gap:round(nearest,var(--s3),4px)}
+.tags legend{margin-block-end:round(nearest,var(--s3),4px)}
+.tagrow{gap:round(nearest,var(--s2),4px)}
+.tag span{padding-inline:round(nearest,var(--s4),4px)}
+.tag input:checked+span::before{margin-inline-end:round(nearest,var(--s2),4px)}
+.consent{gap:round(nearest,var(--s3),4px)}
+.consent input{margin-block-start:round(nearest,.3em,4px)}
+.pre-in{gap:round(nearest,var(--s4),4px)}
+.loop{margin:round(nearest,var(--s6),4px) 0 0;gap:round(nearest,clamp(1rem,2.5vw,2rem),4px)}
+.lp{padding:round(nearest,clamp(1.25rem,2.5vw,2rem),4px);gap:round(nearest,var(--s3),4px)}
+.again{margin-block-start:round(nearest,var(--s5),4px) !important}
+h2{margin-block:round(nearest,var(--s3),4px) round(nearest,var(--s6),4px)}
+.hero,.intro,.twin,.stage,.join,.loop,.bento,.tut-body{column-gap:round(nearest,var(--gutter),4px);row-gap:round(nearest,var(--gutter),4px)}
+.hero,.twin,.bento{column-gap:round(nearest,var(--frame),4px);row-gap:round(nearest,var(--frame),4px)}
+.facts{gap:round(nearest,var(--s3),4px)}
+.fact{padding:round(nearest,var(--s5),4px);gap:round(nearest,var(--s2),4px)}
+.fact dt{gap:round(nearest,var(--s2),4px)}
+.fc{margin-block-end:round(nearest,var(--s3),4px)}
+.float{gap:round(nearest,var(--s3),4px)}
+.syncstrip{margin-block-start:round(nearest,var(--frame),4px)}
+.syncrow{gap:round(nearest,var(--gutter),4px)}
+.headp h1{margin-block-start:round(nearest,clamp(2rem,8vh,4.5rem),4px) !important}
+.donate{gap:round(nearest,clamp(1.5rem,4vw,4rem),4px)}
+.donate .warn{padding:round(nearest,var(--s4),4px)}
+.donate-box{gap:round(nearest,var(--s5),4px)}
+.addrrow{gap:round(nearest,var(--s3),4px);margin-block:round(nearest,var(--s3),4px)}
+.addr{padding:round(nearest,var(--s3),4px) round(nearest,var(--s4),4px)}
+main{gap:round(nearest,var(--frame),4px)}
+.head{padding-inline:round(nearest,var(--pad),4px);padding-block-start:round(nearest,var(--pad),4px)}
+.hero{gap:round(nearest,var(--frame),4px)}
+.hero > .headp{gap:round(nearest,var(--s5),4px)}
+.headp h1{margin-block-start:round(nearest,clamp(1.5rem,4vh,3rem),4px) !important}
+.intro,.twin,.join,.donate{gap:round(nearest,var(--s6),4px) !important}
+.panel{padding:round(nearest,var(--pad),4px)}
+.tile{padding:round(nearest,var(--pad-card),4px) !important}
+.tile,.panel,.dayp,.headp,.stage{padding:round(nearest,var(--pad-card,clamp(1rem,2vw,1.5rem)),4px)}
+main,#main{padding-inline:round(nearest,var(--edge-x),4px);padding-block-end:round(nearest,var(--frame),4px)}
+.nav{margin-inline:round(nearest,var(--edge-x),4px);margin-block:round(nearest,calc(var(--frame) + 2px),4px) round(nearest,var(--frame),4px)}
+@media (max-width:48rem){
+.nav{gap:round(nearest,var(--s2),4px);padding:round(nearest,var(--s2),4px) !important}
+.links{padding:round(nearest,var(--s2),4px) 0 0}
+.links a{padding:round(nearest,var(--s2),4px) round(nearest,var(--s3),4px)}
+.hero .stats{gap:round(nearest,var(--s3),4px)}
+}
+.tile,.fact,.fc,.lp{padding:round(nearest,clamp(.85rem,1.6vw,1.25rem),4px) !important;gap:round(nearest,var(--s3),4px)}
+.tile .paper,.daycard{padding:round(nearest,clamp(.75rem,1.4vw,1.1rem),4px) !important}
+.tile .desc{margin-block-start:round(nearest,var(--s3),4px)}
+.foldable{gap:round(nearest,var(--s3),4px)}
+.tile-hd{gap:round(nearest,var(--s3),4px)}
+.fold-chev{margin-block-start:round(nearest,-.15rem,4px)}
+.foldable.is-open > .tile-hd .fold-chev,
+.foldable.is-open > .fold-tog .fold-chev,
+.prompts-wrap.is-open > .fold-tog .fold-chev{margin-block-start:round(nearest,.15rem,4px)}
+.prompts-fold{padding-inline:round(nearest,var(--s3),4px);gap:round(nearest,var(--s2),4px)}
+.prompts-wrap{gap:round(nearest,var(--s2),4px)}
+@media (max-width:48rem){
+.tile{padding:round(nearest,clamp(.75rem,3vw,1rem),4px) !important}
+}
+.diff-list{margin:round(nearest,var(--s5),4px) 0 0;gap:round(nearest,var(--s3),4px)}
+.diff-list li{padding:round(nearest,var(--s4),4px) round(nearest,var(--s5),4px)}
+.hero{gap:round(nearest,var(--frame),4px) !important}
+.headp{gap:round(nearest,var(--s4),4px) !important}
+.headp h1{margin-block:round(nearest,var(--s2),4px) round(nearest,var(--s3),4px) !important}
+.stats{padding-block-start:round(nearest,var(--s4),4px) !important;gap:round(nearest,var(--s3),4px) round(nearest,clamp(1.25rem,3vw,2.5rem),4px) !important}
+.dayp{gap:round(nearest,var(--s3),4px) !important}
+.intro-rail{gap:round(nearest,var(--s5),4px) !important}
+.facts-strip{gap:round(nearest,var(--s3),4px) !important}
+.facts-strip .fact{padding:round(nearest,var(--s4),4px) !important;gap:round(nearest,var(--s2),4px) !important}
+.loop-rail .loop{gap:round(nearest,var(--s3),4px) !important;margin-block-start:round(nearest,var(--s4),4px) !important}
+.loop-rail .lp h3{margin:0 0 round(nearest,var(--s2),4px)}
+.loop-rail .again{margin-block-start:round(nearest,var(--s4),4px) !important}
+.bento-rail{gap:round(nearest,var(--s3),4px) !important}
+.bento-rail .t-code{column-gap:round(nearest,var(--s5),4px)}
+.bento-rail .tile{gap:round(nearest,var(--s3),4px) !important}
+.sec > .head{padding-block-end:round(nearest,var(--s3),4px) !important}
+.ba-rail{gap:round(nearest,var(--s4),4px) !important}
+.ba-rail .bacols{gap:round(nearest,var(--s3),4px) !important}
+.ba-rail .col{padding:round(nearest,var(--s4),4px) round(nearest,var(--s5),4px) !important}
+.ba-rail .col li{margin-block:round(nearest,var(--s1),4px) !important}
+.diff-rail{gap:round(nearest,clamp(1.25rem,4vw,3rem),4px) !important}
+.diff-rail .diff-list{gap:round(nearest,var(--s2),4px) !important}
+.diff-rail .diff-list li{gap:round(nearest,var(--s3),4px);padding:round(nearest,var(--s3),4px) round(nearest,var(--s4),4px) !important}
+.diff-rail .diff-list li::before{padding-block-start:round(nearest,.2rem,4px)}
+.syncstrip .syncrow{gap:round(nearest,var(--s3),4px) !important}
+.syncstrip .fc{padding:round(nearest,var(--s3),4px) !important}
+.sec .panel > .prose .label,
+.sec .head .label{margin-block-end:round(nearest,var(--s2),4px)}
+.sec h2{margin-block:0 round(nearest,var(--s3),4px) !important}
+.marquee{margin-block:round(nearest,var(--s2),4px) 0}
+.tile .desc,
+.tile .desc.kw{margin-block-start:round(nearest,var(--s3),4px) !important}
+.paper.notion{gap:round(nearest,var(--s3),4px);padding:round(nearest,clamp(1rem,1.8vw,1.35rem),4px) !important}
+.paper.notion .props{gap:round(nearest,var(--s2),4px) round(nearest,var(--s5),4px) !important}
+.paper.notion .prop{gap:round(nearest,var(--s2),4px)}
+.paper.notion .fields{gap:round(nearest,var(--s3),4px)}
+.paper.notion .field{gap:round(nearest,.35rem,4px)}
+.paper.notion .secn bdi{margin-inline-end:round(nearest,.35rem,4px)}
+.paper.notion .line{padding-block-end:round(nearest,var(--s2),4px) !important}
+.t-mail .fold-body,
+.t-tz .fold-body,
+.t-hold .fold-body,
+.t-code .fold-body{gap:round(nearest,var(--s3),4px)}
+.dayp{gap:round(nearest,var(--s4),4px) !important}
+.donate-qr img{padding:round(nearest,var(--s3),4px)}
+.donate-qr figcaption,
+.donate-qr .label{margin-block-start:round(nearest,var(--s4),4px) !important;padding-block:round(nearest,var(--s1),4px);padding-inline:round(nearest,var(--s2),4px)}
+.donate-box{gap:round(nearest,clamp(1.25rem,3vw,2rem),4px) !important}
+.sec{margin-block-start:round(nearest,clamp(1rem,2.2vw,1.75rem),4px)}
+.bento-rail{gap:round(nearest,var(--frame),4px) !important}
+.dayp .prompts-wrap,
+.dayp .foldable{margin-block-start:round(nearest,var(--s3),4px)}
+.dayp .prompts li{padding-block:round(nearest,var(--s2),4px) !important}
+.dayp .prompts-fold{margin-block-end:round(nearest,var(--s2),4px)}
+.prompts-wrap.is-open{gap:round(nearest,var(--s2),4px)}
+.dayp{padding-block-end:round(nearest,var(--pad-card),4px) !important}
+.tile .desc{margin-block-start:round(nearest,var(--s3),4px) !important}
+.loop .lp,
+.loop-rail .lp{gap:round(nearest,var(--s3),4px) !important}
+.loop .lp .lt{margin-block-start:round(nearest,var(--s3),4px) !important}
+.paper.notion{gap:round(nearest,var(--s3),4px) !important;padding:1rem round(nearest,1.15rem,4px) round(nearest,1.1rem,4px) !important}
+.paper.notion .fields{gap:round(nearest,0.85rem,4px) !important}
+.paper.notion .field{gap:round(nearest,0.3rem,4px) !important}
+.paper.notion .kw{margin:round(nearest,0.35rem,4px) 0 0 !important}
+.tile.t-notion{gap:round(nearest,var(--s3),4px) !important}
+html .donate-qr figcaption{padding-block:round(nearest,0.15rem,4px)}
+.promise{margin:0 0 round(nearest,var(--s3),4px)}
+.headp{gap:round(nearest,var(--s4),4px) !important}
+@media (min-width:68.01rem){
+.hero{gap:round(nearest,clamp(1rem,3vw,2.5rem),4px) !important}
+}
+.benefits-rail{gap:round(nearest,clamp(1.5rem,4vw,3.5rem),4px) !important}
+.benefits-grid{gap:round(nearest,var(--s3),4px) !important}
+.benefits-grid .fact{padding:round(nearest,var(--s4),4px) !important;gap:round(nearest,var(--s2),4px) !important}
+.benefits-grid dt{gap:round(nearest,var(--s3),4px)}
+.vs-rail > .prose{margin-block-end:round(nearest,var(--s5),4px)}
+.vs-table th,
+.vs-table td{padding:round(nearest,var(--s3),4px) round(nearest,var(--s4),4px)}
+.vs-note{margin:round(nearest,var(--s4),4px) 0 0 !important}
+.sec{margin-block-start:round(nearest,clamp(1.5rem,3vw,2.5rem),4px)}
+.marquee{margin-block:round(nearest,var(--s3),4px) 0}
+@media (min-width:68.01rem){
+.hero{gap:round(nearest,var(--frame),4px) !important}
+}
+@media screen and (min-width:1089px){
+main > .hero,
+  .hero{gap:round(nearest,var(--frame),4px) !important}
+}
+.loop-rail .lp,
+.loop .lp{padding:round(nearest,var(--s4),4px) !important;gap:round(nearest,var(--s2),4px) !important}
+.loop .lp .lt{margin-block-start:round(nearest,var(--s2),4px) !important}
+.loop .lp .ln{margin-block-end:round(nearest,var(--s1),4px)}
+.tile.t-sheet .paper.sheet{padding:round(nearest,var(--s3),4px) !important}
+.tile.t-code .fold-body{gap:round(nearest,var(--s4),4px) !important}
+.paper.notion .fields{gap:round(nearest,0.65rem,4px) !important}
+.paper.notion .kw{padding-top:round(nearest,0.65rem,4px) !important}
+@media screen and (min-width:1089px){
+.hero{padding-block:round(nearest,clamp(1rem,4vh,3rem),4px)}
+}
+.urgency{margin:0 0 round(nearest,var(--s3),4px);padding-inline-start:round(nearest,var(--s3),4px)}
+.dayp-top{gap:round(nearest,var(--s3),4px)}
+.chip-mock{gap:round(nearest,.35rem,4px);padding:round(nearest,.35rem,4px) round(nearest,.65rem,4px)}
+.dayp{gap:round(nearest,var(--s3),4px) !important}
+.daycard{gap:round(nearest,0.15rem,4px)}
+.dmo{margin-block-end:round(nearest,0.35rem,4px) !important}
+.week{margin-block-start:round(nearest,0.35rem,4px) !important;padding-block-start:round(nearest,0.55rem,4px) !important}
+.sec-spy{padding:round(nearest,0.55rem,4px) 0.75rem round(nearest,calc(0.55rem + env(safe-area-inset-bottom, 0px)),4px)}
+.spy-list{padding:round(nearest,0.35rem,4px) round(nearest,0.55rem,4px);gap:round(nearest,0.2rem,4px) round(nearest,0.15rem,4px)}
+.spy-list a{gap:round(nearest,0.35rem,4px);padding:round(nearest,0.3rem,4px) round(nearest,0.55rem,4px)}
+@media (max-width:40rem){
+.spy-list a span{margin:round(nearest,-1px,4px)}
+.spy-list a{padding:round(nearest,0.45rem,4px)}
+}
+.nav{margin-block-start:round(nearest,calc(var(--nav-p) * var(--frame)),4px) !important;margin-block-end:round(nearest,var(--frame),4px) !important;padding-block:round(nearest,calc(0.85rem - (var(--nav-p) * 0.25rem)),4px) !important;padding-inline:round(nearest,clamp(0.85rem, 2vw, 1.5rem),4px) !important}
+@media (prefers-reduced-motion:reduce){
+.nav{margin-block-start:round(nearest,var(--frame),4px) !important}
+}
+.dialp{gap:round(nearest,var(--s4),4px)}
+.tzname.tz-diff::after{margin-inline-start:round(nearest,.4em,4px)}
+.dial-c{gap:round(nearest,var(--s1),4px)}
+.dialfoot{gap:round(nearest,var(--s4),4px);padding-block-start:round(nearest,var(--s3),4px)}
+.dialfoot dd{margin:round(nearest,var(--s1),4px) 0 0}
+.hero.hero-urgency{gap:round(nearest,var(--frame),4px) !important;padding-block:round(nearest,clamp(0.5rem, 2vh, 1.25rem),4px);padding-inline:round(nearest,var(--edge-x),4px)}
+.sec{padding-inline:round(nearest,var(--edge-x),4px)}
+.week{padding-block-start:round(nearest,0.55rem,4px) !important;margin-block-start:round(nearest,0.35rem,4px) !important}
+.prompts{gap:round(nearest,0.35rem,4px)}
+.prompts li{padding:round(nearest,0.55rem,4px) round(nearest,0.15rem,4px)}
+.week{padding-block-start:round(nearest,0.45rem,4px) !important}
+.dialfoot{padding:round(nearest,var(--s3),4px) !important}
+.hold-card{padding:round(nearest,clamp(1.1rem, 2.2vw, 1.6rem),4px) !important;gap:round(nearest,var(--s4),4px)}
+.hold-hd{gap:round(nearest,var(--s1),4px)}
+.holds{gap:round(nearest,var(--s2),4px)}
+.holds div{gap:round(nearest,var(--s3),4px)}
+.nav{margin-block-start:round(nearest,var(--frame),4px) !important;margin-block-end:round(nearest,var(--frame),4px) !important;padding-block:round(nearest,0.55rem,4px) !important;padding-inline:round(nearest,clamp(0.75rem, 1.5vw, 1.25rem),4px) !important}
+.todo-wrap{gap:round(nearest,var(--s3),4px)}
+.todo-hd{gap:round(nearest,var(--s2),4px)}
+.todo-list{gap:round(nearest,0.35rem,4px)}
+.todo-item{gap:round(nearest,var(--s2),4px);padding:round(nearest,0.4rem,4px) 0.5rem}
+.todo-item label{gap:round(nearest,0.55rem,4px)}
+.todo-del{padding:0.25rem round(nearest,0.4rem,4px)}
+.todo-empty{padding:round(nearest,0.55rem,4px) round(nearest,0.35rem,4px)}
+.todo-add{gap:round(nearest,var(--s2),4px)}
+.todo-add input{padding:round(nearest,0.45rem,4px) 0.75rem}
+.sec-spy{gap:round(nearest,0.35rem,4px)}
+.spy-meter{gap:round(nearest,0.45rem,4px);padding:0.25rem round(nearest,0.55rem,4px) round(nearest,0.15rem,4px)}
+.hold-mini{gap:round(nearest,var(--s2),4px);padding:round(nearest,0.35rem,4px) 0 0}
+.holds-mini div{gap:round(nearest,var(--s2),4px)}
+.dayp .todo-wrap{margin-block-start:round(nearest,0.15rem,4px)}
+html .nav,
+html:not(.nav-scrolled) .nav,
+html.nav-scrolled .nav,
+.nav:not(.is-scrolled),
+.nav.is-scrolled{margin-block-start:round(nearest,var(--frame),4px) !important}
+.todo-unified .todo-user{gap:round(nearest,var(--s3),4px);padding-block:round(nearest,var(--s2),4px)}
+.todo-unified .todo-check{gap:round(nearest,0.45rem,4px)}
+.todo-unified .todo-del{padding:round(nearest,0.15rem,4px) round(nearest,0.35rem,4px)}
+.todo-unified-wrap .todo-add{margin-block-start:round(nearest,var(--s3),4px);gap:round(nearest,var(--s2),4px)}
+.todo-unified-wrap .todo-note{margin:round(nearest,var(--s2),4px) 0 0}
+.todo-limit{margin:round(nearest,var(--s2),4px) 0 0;padding:round(nearest,0.55rem,4px) 0.75rem}
+.hold-mini-hd{gap:round(nearest,var(--s2),4px)}
+.hold-reset{padding:round(nearest,0.35rem,4px) round(nearest,0.65rem,4px)}
+.hold-edit{gap:round(nearest,0.65rem,4px)}
+.hold-row{gap:round(nearest,0.35rem,4px) round(nearest,0.55rem,4px)}
+.hold-label{padding:0.25rem round(nearest,0.4rem,4px)}
+.hold-link{gap:round(nearest,0.35rem,4px)}
+.hold-url{padding:round(nearest,0.2rem,4px) 0.5rem}
+.dialp{gap:round(nearest,var(--s4),4px) !important}
+.dialfoot{padding-block-start:round(nearest,var(--s3),4px) !important;gap:round(nearest,var(--s4),4px) !important}
+html .nav,
+html:not(.nav-scrolled) .nav,
+html.nav-scrolled .nav,
+.nav:not(.is-scrolled),
+.nav.is-scrolled{margin-block-start:round(nearest,var(--frame),4px) !important}
+@media screen and (min-width:1089px){
+.hero.hero-urgency{padding-block:round(nearest,clamp(0.35rem, 1.2vh, 0.85rem),4px) !important;gap:round(nearest,clamp(0.85rem, 1.6vw, 1.35rem),4px) !important}
+.hero.hero-urgency > .dialp{gap:round(nearest,var(--s2),4px) !important;padding:round(nearest,clamp(0.85rem, 1.6vw, 1.15rem),4px) !important}
+.hero.hero-urgency > .headp{gap:round(nearest,var(--s4),4px) !important}
+.hero.hero-urgency > .dayp{gap:round(nearest,var(--s2),4px) !important;padding:round(nearest,clamp(0.85rem, 1.6vw, 1.15rem),4px) !important}
+}
+.dialp .label{margin-block-end:round(nearest,0.15rem,4px)}
+.dial{margin-block:round(nearest,0.15rem,4px) auto !important}
+.dialfoot{padding-block-start:round(nearest,var(--s2),4px) !important;gap:round(nearest,var(--s3),4px) !important}
+@media screen and (min-width:1089px){
+.hero.hero-urgency > .headp h1{margin-block:round(nearest,0.15rem,4px) round(nearest,0.55rem,4px) !important}
+.hero.hero-urgency .cta{margin-block-start:round(nearest,0.35rem,4px) !important;gap:round(nearest,var(--s2),4px) !important}
+.hero.hero-urgency .stats,
+  .hero.hero-urgency .facts{padding-block-start:round(nearest,var(--s3),4px)}
+}
+.hero.hero-urgency .daycard{padding:round(nearest,0.55rem,4px) round(nearest,0.15rem,4px) round(nearest,0.35rem,4px) !important}
+.hero.hero-urgency .week{margin-block:round(nearest,0.35rem,4px) round(nearest,0.15rem,4px) !important}
+.hero.hero-urgency .todo-unified-wrap,
+.hero.hero-urgency .prompts-wrap{margin-block:round(nearest,0.15rem,4px) 0 !important}
+.hero.hero-urgency .todo-unified .todo-user,
+.hero.hero-urgency .todo-unified .prompts li,
+.hero.hero-urgency .prompts li{padding-block:round(nearest,0.35rem,4px) !important}
+.hold-mini{padding-block-start:round(nearest,0.35rem,4px);gap:round(nearest,0.35rem,4px) !important}
+.hold-mini-acts{gap:round(nearest,0.35rem,4px)}
+.hold-edit-tog{padding:round(nearest,0.3rem,4px) round(nearest,0.65rem,4px)}
+.hold-edit{gap:round(nearest,0.2rem,4px) !important}
+.hold-row.is-view{gap:round(nearest,0.4rem,4px) !important;padding-block:round(nearest,0.12rem,4px) !important}
+.hold-row.is-edit{gap:round(nearest,0.3rem,4px) round(nearest,0.45rem,4px) !important}
+.hold-mini{padding-block-start:round(nearest,0.2rem,4px) !important}
+.hold-mini-hd{margin-block-end:round(nearest,0.1rem,4px)}
+.dial{margin-block:round(nearest,0.2rem,4px) auto !important}
+.dial-c{gap:round(nearest,0.2rem,4px) !important}
+.sec-spy{padding-block-end:round(nearest,max(0.55rem, env(safe-area-inset-bottom, 0px)),4px) !important}
+.spy-list a{padding-block:round(nearest,0.45rem,4px) !important;padding-inline:round(nearest,0.6rem,4px) !important}
+@media (pointer: coarse){
+.hold-edit-tog,
+  .fold-tog{padding-inline:round(nearest,0.85rem,4px) !important}
+}
+.hero.hero-urgency > .headp .op{margin:0 0 round(nearest,var(--s3),4px)}
+.hero.hero-urgency > .headp .promise{margin:0 0 round(nearest,var(--s3),4px)}
+.hero.hero-urgency > .headp .urgency{margin:0 0 round(nearest,var(--s2),4px);padding-inline-start:round(nearest,0.85rem,4px)}
+@media screen and (min-width: 1089px){
+.hero.hero-urgency > .dialp{gap:round(nearest,var(--s3),4px) !important}
+.hero.hero-urgency > .headp h1{margin-block:round(nearest,0.1rem,4px) round(nearest,0.7rem,4px) !important}
+}
+.dial{margin-block:round(nearest,0.15rem,4px) round(nearest,0.35rem,4px) !important}
+.foot{padding-block-end:round(nearest,calc(6.25rem + env(safe-area-inset-bottom, 0px)),4px) !important}
+.flow-sec{margin-block-start:round(nearest,clamp(1rem, 2.2vw, 1.75rem),4px)}
+.flowp{gap:round(nearest,var(--s5),4px)}
+.flow-steps{gap:round(nearest,var(--s3),4px)}
+.flow-step{gap:round(nearest,var(--s2),4px);padding:round(nearest,var(--s4),4px)}
+.flow-preview{gap:round(nearest,var(--s3),4px)}
+.flow-prev-grid{gap:round(nearest,var(--s3),4px)}
+.flow-sample{gap:round(nearest,var(--s2),4px);padding:round(nearest,var(--s4),4px)}
+.flow-sheet th,
+.flow-sheet td{padding:round(nearest,0.2rem,4px) 0}
+.nav-guide{padding-inline:round(nearest,0.9rem,4px)}
+.start-page .nav,
+.support-page .nav{margin-inline:round(nearest,var(--frame),4px)}
+.start-page main,
+.support-page main{gap:round(nearest,var(--frame),4px);padding-inline:round(nearest,var(--frame),4px)}
+.start-hero{gap:round(nearest,var(--s5),4px)}
+.start-warn{padding:round(nearest,var(--s4),4px) round(nearest,var(--s5),4px)}
+.start-needs,
+.start-track{gap:round(nearest,var(--frame),4px)}
+.start-needs{gap:round(nearest,var(--s3),4px)}
+.start-needs li{padding:round(nearest,var(--s3),4px) 0}
+.start-step h2{margin-block:round(nearest,var(--s2),4px) round(nearest,var(--s4),4px)}
+.start-pre{margin:0 0 round(nearest,var(--s4),4px);padding:round(nearest,var(--s4),4px)}
+.start-secrets{margin:0 0 round(nearest,var(--s4),4px)}
+.start-secrets th,
+.start-secrets td{padding:round(nearest,0.7rem,4px) round(nearest,0.4rem,4px)}
+.start-split{gap:round(nearest,var(--frame),4px)}
+.donate-gate .donate-moved{gap:round(nearest,var(--s4),4px)}
+.support-page .donate h1{margin:0 0 round(nearest,var(--s4),4px)}
+@media (max-width: 48rem){
+.start-page main,
+  .support-page main{padding-inline:round(nearest,var(--edge-x),4px)}
+.start-page .nav,
+  .support-page .nav{margin-inline:round(nearest,var(--edge-x),4px)}
+}
+.qsp, .pricep, .usesp{gap:round(nearest,var(--s5),4px)}
+.qs-steps{gap:round(nearest,var(--s3),4px)}
+.qs-step{gap:round(nearest,var(--s2),4px);padding:round(nearest,var(--s4),4px)}
+.qs-cta{gap:round(nearest,var(--s3),4px)}
+.start-qs{margin-block-start:round(nearest,var(--s5),4px)}
+.uses-grid{gap:round(nearest,var(--s3),4px)}
+.use-card{gap:round(nearest,var(--s2),4px);padding:round(nearest,var(--s4),4px)}
+.price-grid{gap:round(nearest,var(--frame),4px)}
+.price-card{gap:round(nearest,var(--s3),4px);padding:round(nearest,var(--s5),4px)}
+.price-list{gap:round(nearest,var(--s2),4px)}
+.price-list li{padding-inline-start:round(nearest,1.1rem,4px)}
+.price-contrast{gap:round(nearest,var(--s3),4px);padding:round(nearest,var(--s5),4px)}
+.price-vs th,
+.price-vs td{padding:round(nearest,0.65rem,4px) round(nearest,0.4rem,4px)}
+}
+/* ===== end ludi 4px grid snap ===== */
