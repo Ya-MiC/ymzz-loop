@@ -63,7 +63,7 @@ jobs:
             沒有上架 Google Play、App Store 或 TestFlight。0.21.0 的草稿沒有被這份取代。
             macOS 若被 Gatekeeper 擋住：系統設定 → 隱私權與安全性 → 仍要打開。
           args: ${{ matrix.args }}
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: ymzz-bingce-${{ matrix.os }}
@@ -128,7 +128,7 @@ jobs:
           disable-animations: true
           emulator-boot-timeout: 600
           script: node ${{ github.workspace }}/scripts/android-smoke.mjs ${{ github.workspace }}/src-tauri/gen/android
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: ymzz-bingce-android-apk
@@ -176,7 +176,7 @@ jobs:
           mkdir -p docs/mobile
           xcrun simctl io booted screenshot docs/mobile/ios-simulator.png
           echo "YMZZ_SMOKE ios simulator launched"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: ymzz-bingce-ios-simulator
