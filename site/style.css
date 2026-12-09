@@ -5423,3 +5423,57 @@ html.nav-scrolled .nav,
 .price-vs td{padding:round(nearest,0.65rem,4px) round(nearest,0.4rem,4px)}
 }
 /* ===== end ludi 4px grid snap ===== */
+
+/* --- Pomodoro: phones (<=48rem) + focus mode (P / #focus). Above 48rem in normal mode every pomo element is display:none → desktop/tablet unchanged. --- */
+.pomo-ui,.pomo-time,.pomo-mode{display:none}
+.pomo-fm{position:absolute;inset-block-start:var(--s3);inset-inline-end:var(--s3);z-index:3;display:inline-flex;align-items:center;gap:var(--s2);min-block-size:2.5rem;min-inline-size:2.5rem;padding:0 var(--s2);justify-content:center;border:0;border-radius:99rem;background:color-mix(in srgb,var(--panel) 70%,transparent);color:var(--ink-3);font:500 var(--t-xs)/1 var(--f-mono),ui-monospace,monospace;cursor:pointer;opacity:0;box-shadow:inset 0 0 0 1px var(--line)}
+.pomo-fm .i{inline-size:1.25rem;block-size:1.25rem;flex:none}
+.pomo-fm-tx{position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.dialp:hover .pomo-fm,.pomo-fm:focus-visible{opacity:1}
+.dialp:focus{outline:0}
+@media (hover:none){.pomo-fm{opacity:.75}}
+.pomo-count{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:var(--s2);margin:0;color:var(--ink-3);font-size:var(--t-xs)}
+.pomo-count bdi{color:var(--ink);font-weight:600}
+.pomo-dots{display:inline-flex;gap:var(--s1)}
+.pomo-dots i{inline-size:.5rem;block-size:.5rem;border-radius:50%;background:color-mix(in srgb,var(--ink) 18%,transparent)}
+.pomo-dots i.on{background:var(--accent-warm)}
+.pomo-btns{display:flex;gap:var(--s2)}
+.pomo-btns .btn{flex:1 1 0;min-inline-size:0;justify-content:center;text-align:center;padding-inline:var(--s2);line-height:1.2}
+.pomo-btns .btn.primary{flex:1.6 1 0}
+.pomo-set{margin:0}
+.pomo-set summary{cursor:pointer;color:var(--ink-3);font-size:var(--t-xs);min-block-size:2.5rem;display:flex;align-items:center;justify-content:center}
+.pomo-form{display:grid;grid-template-columns:1fr auto;gap:var(--s2) var(--s3);align-items:center;font-size:var(--t-xs);color:var(--ink);padding-block:var(--s2)}
+.pomo-form input[type=number]{inline-size:4.5rem;min-block-size:2.5rem;padding:0 var(--s2);border:0;border-radius:var(--s2);background:var(--v-inset);color:var(--ink);font:inherit;box-shadow:inset 0 0 0 1px var(--line);text-align:center}
+.pomo-chk{grid-column:1/-1;display:flex;align-items:center;gap:var(--s2);min-block-size:2.5rem}
+.pomo-chk input{inline-size:1.25rem;block-size:1.25rem;accent-color:var(--cocoa,var(--accent))}
+.pomo-note{margin:0;min-block-size:1em;color:var(--ink-3);font-size:var(--t-xs)}
+.pomo-hint{display:none;margin:0;text-align:center;color:var(--ink-3);font-size:var(--t-xs)}
+.dial .pomo-arc{fill:none;stroke:url(#arcg);stroke-width:5;stroke-linecap:round}
+.dial.is-break .pomo-arc{stroke:var(--accent-warm)}
+.dial[data-phase=long] .pomo-arc{stroke:var(--accent-soft)}
+
+@media (max-width:48rem){
+  .js .hero.hero-urgency > .dialp{order:0}
+  .js .dialp .dial{inline-size:min(100%,22rem)!important;max-inline-size:22rem!important}
+  .js .dialp .hand{display:none!important}
+  .js .dialp .dial .ring{opacity:.2}
+  .js .dialp .clock{font-size:var(--t-base)!important}
+  .js .dialp .pomo-time{display:block!important;font:500 var(--t-4xl)/1 var(--f-display);letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:var(--ink)}
+  .js .dialp .pomo-mode{display:block;color:var(--ink-3)}
+  .js .dialp .pomo-ui{display:flex;flex-direction:column;gap:var(--s2)}
+  .js .dialp .pomo-fm{opacity:.8}
+}
+.js.focus-mode{overflow:hidden}
+.js.focus-mode body > *{visibility:hidden}
+.js.focus-mode .dialp,.js.focus-mode .dialp *{visibility:visible}
+.js.focus-mode .dialp{position:fixed!important;inset:0!important;z-index:2147483000;inline-size:100%!important;block-size:100vh!important;block-size:100dvh!important;min-block-size:0!important;max-inline-size:none!important;max-block-size:none!important;margin:0!important;border-radius:0!important;box-shadow:none!important;overflow-x:hidden!important;overflow-y:auto!important;display:flex!important;flex-direction:column;align-items:center;justify-content:flex-start!important;gap:var(--s4)!important;padding:var(--s8) var(--s5) var(--s6)!important;background:var(--ground)!important;opacity:1!important;transform:none!important;order:0;overscroll-behavior:contain}
+.js.focus-mode .dialp > .label,.js.focus-mode .dialp .dialfoot,.js.focus-mode .dialp .clock,.js.focus-mode .dialp .tzname,.js.focus-mode .dialp .hand{display:none!important}
+.js.focus-mode .dialp .dial{inline-size:min(100%,56vh,30rem)!important;max-inline-size:none!important;margin:auto 0 0!important;flex:none}
+.js.focus-mode .dialp .dial .ring{opacity:.2}
+.js.focus-mode .dialp .pomo-time{display:block!important;font:500 var(--t-4xl)/1 var(--f-display);letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:var(--ink)}
+.js.focus-mode .dialp .pomo-mode{display:block;color:var(--ink-3)}
+.js.focus-mode .dialp .pomo-ui{margin-block-end:auto;display:flex;flex-direction:column;gap:var(--s2);inline-size:min(100%,26rem)}
+.js.focus-mode .dialp .pomo-hint{display:block}
+.js.focus-mode .dialp .pomo-fm{opacity:1;position:fixed}
+.js.focus-mode .dialp .pomo-fm-tx{position:static;inline-size:auto;block-size:auto;overflow:visible;clip-path:none}
+@media (hover:none){.js.focus-mode .dialp .pomo-hint{display:none}}

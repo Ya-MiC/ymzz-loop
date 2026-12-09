@@ -17,7 +17,7 @@
 
   // faq built from keys
   const renderStatic = () => {
-    $("#faqList").innerHTML = [1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => `<details><summary>${t("q" + i)}</summary><p>${t("a" + i)}</p></details>`).join("");
+    $("#faqList").innerHTML = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(i => `<details><summary>${t("q" + i)}</summary><p>${t("a" + i)}</p></details>`).join("");
   };
 
   // world-clock tile (feature demo only; no hero clock)
@@ -82,13 +82,194 @@
   })();
   try { document.fonts && document.fonts.load('500 1em "JetBrains Mono"'); document.fonts.load('500 2.5rem Fraunces'); } catch {}
 
+  // ===== pomodoro: 25/5/15 timer on the hero dial (phones + focus mode). Browser-only (localStorage "ymzz:pomo*"), no network. =====
+  // Wall-clock timestamps (endAt) drive everything, so background tabs / locked phones stay correct. Lazily booted: on desktop in normal mode nothing here runs.
+  // <pomo-core> pure logic, no DOM access — unit-tested in test/pomodoro.test.mjs
+  const pomoInt = (v, lo, hi, d) => { const n = Math.round(Number(v)); return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : d; };
+  const pomoCfg = c => { c = c || {}; return { focus: pomoInt(c.focus, 1, 180, 25), short: pomoInt(c.short, 1, 60, 5), long: pomoInt(c.long, 1, 120, 15), every: pomoInt(c.every, 2, 12, 4), auto: !!c.auto, sound: c.sound !== false, notify: !!c.notify }; };
+  const pomoMs = (cfg, mode) => cfg[mode] * 60000;
+  const pomoDay = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  const pomoRoll = (st, now) => { const d = pomoDay(new Date(now)); return st.day === d ? st : { ...st, day: d, done: 0 }; };
+  const pomoNew = (cfg, now) => ({ mode: "focus", left: pomoMs(cfg, "focus"), endAt: 0, cycle: 0, day: pomoDay(new Date(now)), done: 0 });
+  const pomoLoad = (raw, cfg, now) => {
+    const s = raw && typeof raw === "object" ? raw : {}, mode = s.mode === "short" || s.mode === "long" ? s.mode : "focus", full = pomoMs(cfg, mode);
+    const left = Number.isFinite(s.left) ? Math.min(Math.max(s.left, 0), full) : full;
+    return pomoRoll({ mode, left, endAt: Number.isFinite(s.endAt) && s.endAt > 0 ? s.endAt : 0, cycle: pomoInt(s.cycle, 0, 12, 0), day: typeof s.day === "string" ? s.day : "", done: pomoInt(s.done, 0, 999, 0) }, now);
+  };
+  const pomoLeft = (st, now) => Math.max(0, st.endAt ? st.endAt - now : st.left);
+  const pomoNextMode = (mode, cycle, cfg) => mode === "focus" ? (cycle >= cfg.every ? "long" : "short") : "focus";
+  // advance through every phase boundary that has passed (catch-up after a locked phone / hidden tab); with auto-start the next phase begins exactly at the boundary
+  const pomoTick = (st, cfg, now) => {
+    const events = []; let n = 0;
+    while (st.endAt && st.endAt <= now && n++ < 200) {
+      const at = st.endAt; st = pomoRoll(st, at);
+      const was = st.mode; let cycle = st.cycle, done = st.done;
+      if (was === "focus") { cycle++; done++; } else if (was === "long") cycle = 0;
+      const next = pomoNextMode(was, cycle, cfg);
+      st = { mode: next, left: pomoMs(cfg, next), endAt: cfg.auto ? at + pomoMs(cfg, next) : 0, cycle, day: st.day, done };
+      events.push({ mode: was, next, at });
+    }
+    return { st: pomoRoll(st, now), events };
+  };
+  const pomoStart = (st, now) => st.endAt ? st : { ...st, endAt: now + (st.left > 0 ? st.left : 0) };
+  const pomoPause = (st, now) => st.endAt ? { ...st, left: Math.max(0, st.endAt - now), endAt: 0 } : st;
+  const pomoReset = (st, cfg) => ({ ...st, left: pomoMs(cfg, st.mode), endAt: 0 });
+  const pomoSkip = (st, cfg, now) => { const cycle = st.mode === "long" ? 0 : st.cycle, next = pomoNextMode(st.mode, cycle, cfg); return { ...st, mode: next, cycle, left: pomoMs(cfg, next), endAt: st.endAt ? now + pomoMs(cfg, next) : 0 }; };
+  const pomoApplyCfg = (st, oldCfg, cfg) => (!st.endAt && st.left === pomoMs(oldCfg, st.mode)) ? { ...st, left: pomoMs(cfg, st.mode) } : st;
+  const pomoFmt = ms => { const s = Math.ceil(Math.max(0, ms) / 1000); return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0"); };
+  const pomoTyping = el => {
+    if (!el || !el.tagName) return false;
+    const tg = String(el.tagName).toUpperCase(); if (tg === "INPUT" || tg === "TEXTAREA" || tg === "SELECT") return true;
+    if (el.isContentEditable) return true;
+    const ce = el.getAttribute && el.getAttribute("contenteditable"); if (ce !== null && ce !== undefined && ce !== "false") return true;
+    const r = el.getAttribute && el.getAttribute("role"); return r === "textbox" || r === "combobox" || r === "searchbox";
+  };
+  // keyboard guard: ignores typing targets, Ctrl/Cmd/Alt, IME composition. Space/R only in focus mode or when the dial panel has focus (never hijacks page scrolling).
+  const pomoKey = (e, ctx) => {
+    if (!e || e.defaultPrevented || e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return null;
+    if (pomoTyping(e.target)) return null;
+    const k = e.key || "";
+    if (k === "Escape") return ctx.focusMode ? "exit" : null;
+    if (e.repeat) return null;
+    const lk = /^[a-z]$/i.test(k) ? k.toLowerCase() : (/^Key[A-Z]$/.test(e.code || "") ? e.code.slice(3).toLowerCase() : "");
+    if (lk === "p") return "focus";
+    if (!(ctx.focusMode || ctx.inDial)) return null;
+    if (k === " " || k === "Spacebar") { const tg = e.target && e.target.tagName ? String(e.target.tagName).toUpperCase() : ""; return tg === "BUTTON" || tg === "A" || tg === "SUMMARY" ? null : "toggle"; }
+    return lk === "r" ? "reset" : null;
+  };
+  // </pomo-core>
+
+  (() => {
+    const html = document.documentElement, panel = $(".dialp"), svg = $("#dialSvg"), box = $("#dial"), timeEl = $("#pomoTime"), modeEl = $("#pomoMode"), go = $("#pomoGo"), rst = $("#pomoReset"), skp = $("#pomoSkip"),
+      sayEl = $("#pomoSay"), doneEl = $("#pomoDone"), dotsEl = $("#pomoDots"), fm = $("#pomoFm"), fmTx = $(".pomo-fm-tx"), note = $("#pomoNote"), setBox = $("#pomoSet");
+    if (!panel || !svg || !box || !timeEl || !modeEl || !go || !rst || !skp || !fm) return;
+    const mq = matchMedia("(max-width:48rem)");
+    const FB = { "pomo.focus": "Focus", "pomo.short": "Short break", "pomo.long": "Long break", "pomo.start": "Start", "pomo.pause": "Pause", "pomo.resume": "Resume", "pomo.enter": "Focus mode", "pomo.exit": "Exit focus mode" };
+    const IN = { focus: $("#pomoSetFocus"), short: $("#pomoSetShort"), long: $("#pomoSetLong"), every: $("#pomoSetEvery") }, CK = { auto: $("#pomoSetAuto"), sound: $("#pomoSetSound"), notify: $("#pomoSetNotify") };
+    let cfg = pomoCfg(store.get("pomoCfg", null)), st = null, arc = null, tick = 0, tmo = 0, flash = 0, flashMsg = "", audio = null, booted = false, lastDots = "", prevFocus = null, prevY = 0;
+    const put = (el, key) => { el.dataset.i18n = key; const v = t(key); el.textContent = v === key ? (FB[key] || "") : v; };
+    const saveSt = () => store.set("pomo", st), saveCfg = () => store.set("pomoCfg", cfg);
+    const announce = msg => { sayEl.textContent = ""; sayEl.textContent = msg; };
+    const unlockAudio = () => { try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); if (audio.state === "suspended") audio.resume(); } catch { audio = null; } };
+    const beep = () => {
+      if (!cfg.sound) return;
+      try {
+        unlockAudio(); if (!audio) return;
+        const t0 = audio.currentTime + 0.02;
+        [0, 0.28, 0.56].forEach(d => {
+          const o = audio.createOscillator(), g = audio.createGain();
+          o.type = "sine"; o.frequency.value = 880; o.connect(g); g.connect(audio.destination);
+          g.gain.setValueAtTime(0.0001, t0 + d); g.gain.exponentialRampToValueAtTime(0.18, t0 + d + 0.03); g.gain.exponentialRampToValueAtTime(0.0001, t0 + d + 0.22);
+          o.start(t0 + d); o.stop(t0 + d + 0.25);
+        });
+      } catch { /* audio blocked: silent */ }
+    };
+    const notify = msg => { try { if (cfg.notify && "Notification" in window && Notification.permission === "granted") new Notification(t("pomo.label"), { body: msg, tag: "ymzz-pomo", silent: true }); } catch { /* unsupported (e.g. Android needs a service worker) */ } };
+    const setTitle = () => {
+      if (flash) return;
+      const want = st.endAt ? pomoFmt(pomoLeft(st, Date.now())) + " · " + t("pomo." + st.mode) : t("meta.title");
+      if (document.title !== want && (st.endAt || booted)) document.title = want;
+    };
+    const stopFlash = () => { if (!flash && !flashMsg) return; clearInterval(flash); flash = 0; flashMsg = ""; setTitle(); };
+    const flashTitle = msg => { stopFlash(); flashMsg = msg; document.title = "⏰ " + msg; if (!reduce) { let n = 0; flash = setInterval(() => { document.title = n++ % 2 ? "⏰ " + msg : (st.endAt ? pomoFmt(pomoLeft(st, Date.now())) : t("meta.title")); if (n > 24) stopFlash(); }, 900); } };
+    const render = () => {
+      const n = Date.now(), ms = pomoLeft(st, n), full = pomoMs(cfg, st.mode);
+      timeEl.textContent = pomoFmt(ms);
+      const off = 100 * (1 - ms / full);
+      arc.setAttribute("stroke-dashoffset", off.toFixed(2)); arc.style.visibility = off >= 99.9 ? "hidden" : "visible";
+      box.dataset.phase = st.mode; box.classList.toggle("is-break", st.mode !== "focus"); box.classList.toggle("is-running", !!st.endAt);
+      put(modeEl, "pomo." + st.mode); put(go, st.endAt ? "pomo.pause" : (st.left < full ? "pomo.resume" : "pomo.start"));
+      doneEl.textContent = String(st.done);
+      const dots = st.cycle + "/" + cfg.every; if (dots !== lastDots) { lastDots = dots; dotsEl.innerHTML = Array.from({ length: cfg.every }, (_, i) => `<i${i < st.cycle ? ' class="on"' : ""}></i>`).join(""); }
+      setTitle();
+    };
+    const schedule = () => {
+      clearTimeout(tmo); tmo = 0;
+      if (!st.endAt) { clearInterval(tick); tick = 0; return; }
+      if (!tick) tick = setInterval(step, 250);
+      tmo = setTimeout(step, Math.max(0, st.endAt - Date.now()) + 30);
+    };
+    function step() {
+      const n = Date.now(), r = pomoTick(st, cfg, n);
+      if (r.st !== st) { st = r.st; saveSt(); }
+      if (r.events.length) {
+        const last = r.events[r.events.length - 1], msg = t("pomo.done." + last.mode); announce(msg);
+        if (n - last.at <= 90000) { beep(); notify(msg); flashTitle(msg); } // only alert for a phase that just ended, not for a long-past catch-up
+      }
+      render(); schedule();
+    }
+    const act = {
+      toggle() { stopFlash(); unlockAudio(); const n = Date.now(); if (st.endAt) { st = pomoPause(st, n); announce(t("pomo.pause")); } else { st = pomoStart(st, n); announce(t("pomo." + st.mode)); } saveSt(); render(); schedule(); },
+      reset() { stopFlash(); st = pomoReset(st, cfg); announce(t("pomo.reset")); saveSt(); render(); schedule(); },
+      skip() { stopFlash(); st = pomoSkip(st, cfg, Date.now()); announce(t("pomo." + st.mode)); saveSt(); render(); schedule(); }
+    };
+    const fillForm = () => { for (const k in IN) if (IN[k]) IN[k].value = cfg[k]; for (const k in CK) if (CK[k]) CK[k].checked = !!cfg[k]; };
+    const commit = () => {
+      const old = cfg; cfg = pomoCfg({ focus: IN.focus.value, short: IN.short.value, long: IN.long.value, every: IN.every.value, auto: CK.auto.checked, sound: CK.sound.checked, notify: CK.notify.checked });
+      st = pomoApplyCfg(st, old, cfg); lastDots = ""; saveCfg(); saveSt(); fillForm(); render(); schedule();
+    };
+    const onNotifyToggle = async () => {
+      note.textContent = "";
+      if (CK.notify.checked) {
+        let p = "denied"; try { p = "Notification" in window ? Notification.permission : "denied"; if (p === "default") p = await Notification.requestPermission(); } catch { p = "denied"; } // asked only from this click
+        if (p !== "granted") { CK.notify.checked = false; note.textContent = t("pomo.notify.denied"); }
+      }
+      commit();
+    };
+    const boot = () => {
+      if (booted) return; booted = true;
+      st = pomoLoad(store.get("pomo", null), cfg, Date.now());
+      arc = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      arc.setAttribute("class", "pomo-arc"); arc.setAttribute("r", "84"); arc.setAttribute("pathLength", "100"); arc.setAttribute("transform", "rotate(-90)");
+      arc.setAttribute("stroke-dasharray", "100 100"); arc.setAttribute("stroke-dashoffset", "0");
+      svg.insertBefore(arc, svg.querySelector(".hand"));
+      fillForm();
+      go.addEventListener("click", act.toggle); rst.addEventListener("click", act.reset); skp.addEventListener("click", act.skip);
+      for (const k in IN) IN[k].addEventListener("change", commit);
+      CK.auto.addEventListener("change", commit); CK.sound.addEventListener("change", () => { commit(); if (cfg.sound) unlockAudio(); }); CK.notify.addEventListener("change", onNotifyToggle);
+      const resync = () => { if (!document.hidden) stopFlash(); step(); };
+      document.addEventListener("visibilitychange", resync); addEventListener("pageshow", resync); addEventListener("focus", () => { stopFlash(); step(); });
+      step();
+    };
+    // focus mode: only the dial panel stays visible (CSS); other content keeps its layout, so scroll position survives
+    const inFocus = () => html.classList.contains("focus-mode");
+    const enterFocus = () => {
+      if (inFocus()) return;
+      prevFocus = document.activeElement; prevY = scrollY; boot();
+      html.classList.add("focus-mode"); fm.setAttribute("aria-pressed", "true"); put(fmTx, "pomo.exit");
+      try { history.replaceState(null, "", location.pathname + location.search + "#focus"); } catch {}
+      render(); try { panel.focus({ preventScroll: true }); } catch {}
+    };
+    const exitFocus = () => {
+      if (!inFocus()) return;
+      html.classList.remove("focus-mode"); fm.setAttribute("aria-pressed", "false"); put(fmTx, "pomo.enter");
+      try { history.replaceState(null, "", location.pathname + location.search); } catch {}
+      scrollTo({ top: prevY, left: 0, behavior: "instant" });
+      const pf = prevFocus; prevFocus = null;
+      if (pf && pf !== document.body && document.contains(pf) && pf.focus) { try { pf.focus({ preventScroll: true }); } catch {} } else if (document.activeElement && document.activeElement !== document.body) { try { document.activeElement.blur(); } catch {} }
+    };
+    fm.addEventListener("click", () => inFocus() ? exitFocus() : enterFocus());
+    document.addEventListener("keydown", e => {
+      const a = pomoKey(e, { focusMode: inFocus(), inDial: booted && panel.contains(e.target) });
+      if (!a) return;
+      if (a === "focus") { e.preventDefault(); inFocus() ? exitFocus() : enterFocus(); }
+      else if (a === "exit") { e.preventDefault(); exitFocus(); }
+      else if (booted) { e.preventDefault(); act[a === "reset" ? "reset" : "toggle"](); }
+    });
+    addEventListener("hashchange", () => { if (location.hash === "#focus") enterFocus(); else if (inFocus()) exitFocus(); });
+    window.__ymzzPomoRender = () => { if (booted) { lastDots = ""; render(); } if (fmTx) put(fmTx, inFocus() ? "pomo.exit" : "pomo.enter"); };
+    if (mq.matches) boot();
+    mq.addEventListener ? mq.addEventListener("change", e => { if (e.matches) boot(); }) : mq.addListener(e => { if (e.matches) boot(); });
+    if (location.hash === "#focus") enterFocus();
+  })();
+
 
   // preloader: brief, skippable, reduced-motion aware; content stays in DOM for crawlers / no-JS
   (() => {
     const pre = $("#pre"); if (!pre) return;
     const html = document.documentElement, seen = sessionStorage.getItem("ymzz:pre");
     const end = () => { if (html.classList.contains("ready")) return; html.classList.add("ready"); try { sessionStorage.setItem("ymzz:pre", "1"); } catch {} setTimeout(() => pre.remove(), 900); };
-    if (reduce || seen || new URLSearchParams(location.search).has("nopre")) { pre.remove(); html.classList.add("ready"); return; }
+    if (reduce || seen || location.hash === "#focus" || new URLSearchParams(location.search).has("nopre")) { pre.remove(); html.classList.add("ready"); return; }
     html.classList.add("preloading");
     const n = $("#preN"), t0 = performance.now(), D = 1400;
     const tick = now => { const p = Math.min(1, (now - t0) / D), v = 1 - Math.pow(1 - p, 3); n.textContent = String(Math.round(v * 100)).padStart(2, "0"); pre.style.setProperty("--p", v.toFixed(3)); if (p < 1 && !html.classList.contains("ready")) requestAnimationFrame(tick); else end(); };
@@ -123,7 +304,7 @@
       const span = a.querySelector("span");
       if (span && key) span.textContent = t(key);
     });
-    renderStatic(); renderSteps(); renderPanel(); setTheme(document.documentElement.dataset.theme); if (window.__ymzzTodoRender) window.__ymzzTodoRender(); if (window.__ymzzHoldRender) window.__ymzzHoldRender(); dial.label();
+    renderStatic(); renderSteps(); renderPanel(); setTheme(document.documentElement.dataset.theme); if (window.__ymzzTodoRender) window.__ymzzTodoRender(); if (window.__ymzzHoldRender) window.__ymzzHoldRender(); if (window.__ymzzPomoRender) window.__ymzzPomoRender(); dial.label();
   };
   $("#lang").onchange = e => { lang = e.target.value; store.set("lang", lang); apply(); };
 
