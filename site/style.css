@@ -5452,8 +5452,27 @@ html.nav-scrolled .nav,
 .dial.is-break .pomo-arc{stroke:var(--accent-warm)}
 .dial[data-phase=long] .pomo-arc{stroke:var(--accent-soft)}
 
+/* compact pomodoro layout, shared by phones (<=48rem), touch landscape screens (coarse pointer, <=500px tall) and any width while a pomodoro is in progress */
 @media (max-width:48rem){
-  .js .hero.hero-urgency > .dialp{order:0}
+  .js .hero.hero-urgency > .dialp{order:0!important}
+  .js .dialp .dial{inline-size:min(100%,22rem)!important;max-inline-size:22rem!important}
+  .js .dialp .hand{display:none!important}
+  .js .dialp .dial .ring{opacity:.2}
+  .js .dialp .clock{font-size:var(--t-base)!important}
+  .js .dialp .pomo-time{display:block!important;font:500 var(--t-4xl)/1 var(--f-display);letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:var(--ink)}
+  .js .dialp .pomo-mode{display:block;color:var(--ink-3)}
+  .js .dialp .pomo-ui{display:flex;flex-direction:column;gap:var(--s2)}
+  .js .dialp .pomo-fm{opacity:.8}
+}
+.js.pomo-active .dialp .dial{inline-size:min(100%,22rem)!important;max-inline-size:22rem!important}
+.js.pomo-active .dialp .hand{display:none!important}
+.js.pomo-active .dialp .dial .ring{opacity:.2}
+.js.pomo-active .dialp .clock{font-size:var(--t-base)!important}
+.js.pomo-active .dialp .pomo-time{display:block!important;font:500 var(--t-4xl)/1 var(--f-display);letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:var(--ink)}
+.js.pomo-active .dialp .pomo-mode{display:block;color:var(--ink-3)}
+.js.pomo-active .dialp .pomo-ui{display:flex;flex-direction:column;gap:var(--s2)}
+.js.pomo-active .dialp .pomo-fm{opacity:.8}
+@media (pointer:coarse) and (max-height:500px){
   .js .dialp .dial{inline-size:min(100%,22rem)!important;max-inline-size:22rem!important}
   .js .dialp .hand{display:none!important}
   .js .dialp .dial .ring{opacity:.2}
@@ -5477,3 +5496,12 @@ html.nav-scrolled .nav,
 .js.focus-mode .dialp .pomo-fm{opacity:1;position:fixed}
 .js.focus-mode .dialp .pomo-fm-tx{position:static;inline-size:auto;block-size:auto;overflow:visible;clip-path:none}
 @media (hover:none){.js.focus-mode .dialp .pomo-hint{display:none}}
+.js.pomo-active .hero.hero-urgency > .dialp{order:0!important}
+@media (pointer:coarse) and (max-height:500px){.js .hero.hero-urgency > .dialp{order:0!important}}
+@media (pointer:coarse) and (max-height:500px) and (min-width:48.01rem){
+  .js .dialp{display:grid!important;grid-template-columns:auto minmax(0,24rem);grid-auto-rows:max-content;justify-content:center;align-content:center;column-gap:var(--s6);row-gap:var(--s2);padding-block:var(--s3)!important}
+  .js .dialp > .label,.js .dialp .dialfoot,.js .dialp .clock,.js .dialp .tzname{display:none!important}
+  .js .dialp .dial{grid-column:1;grid-row:1;inline-size:min(12rem,calc(100dvh - 13rem))!important;max-inline-size:12rem!important;align-self:center}
+  .js .dialp .pomo-ui{grid-column:2;grid-row:1;align-self:center}
+  .js #secSpy{display:none!important}
+}

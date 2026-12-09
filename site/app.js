@@ -85,7 +85,8 @@
   // ===== pomodoro: 25/5/15 timer on the hero dial (phones + focus mode). Browser-only (localStorage "ymzz:pomo*"), no network. =====
   // Wall-clock timestamps (endAt) drive everything, so background tabs / locked phones stay correct. Lazily booted: on desktop in normal mode nothing here runs.
   // <pomo-core> pure logic, no DOM access — unit-tested in test/pomodoro.test.mjs
-  const pomoInt = (v, lo, hi, d) => { const n = Math.round(Number(v)); return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : d; };
+  // empty / blank / non-numeric / < 1 → the field's own default; otherwise clamped to [lo, hi]
+  const pomoInt = (v, lo, hi, d) => { if (v === null || v === undefined || String(v).trim() === "") return d; const n = Math.round(Number(v)); return Number.isFinite(n) && n >= 1 ? Math.min(hi, Math.max(lo, n)) : d; };
   const pomoCfg = c => { c = c || {}; return { focus: pomoInt(c.focus, 1, 180, 25), short: pomoInt(c.short, 1, 60, 5), long: pomoInt(c.long, 1, 120, 15), every: pomoInt(c.every, 2, 12, 4), auto: !!c.auto, sound: c.sound !== false, notify: !!c.notify }; };
   const pomoMs = (cfg, mode) => cfg[mode] * 60000;
   const pomoDay = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
@@ -94,9 +95,14 @@
   const pomoLoad = (raw, cfg, now) => {
     const s = raw && typeof raw === "object" ? raw : {}, mode = s.mode === "short" || s.mode === "long" ? s.mode : "focus", full = pomoMs(cfg, mode);
     const left = Number.isFinite(s.left) ? Math.min(Math.max(s.left, 0), full) : full;
-    return pomoRoll({ mode, left, endAt: Number.isFinite(s.endAt) && s.endAt > 0 ? s.endAt : 0, cycle: pomoInt(s.cycle, 0, 12, 0), day: typeof s.day === "string" ? s.day : "", done: pomoInt(s.done, 0, 999, 0) }, now);
+    return pomoGuard(pomoRoll({ mode, left, endAt: Number.isFinite(s.endAt) && s.endAt > 0 ? s.endAt : 0, cycle: pomoInt(s.cycle, 0, 12, 0), day: typeof s.day === "string" ? s.day : "", done: pomoInt(s.done, 0, 999, 0) }, now), cfg, now);
   };
-  const pomoLeft = (st, now) => Math.max(0, st.endAt ? st.endAt - now : st.left);
+  // clock moved backwards (or a corrupt endAt): a running phase can never have more than its full length left → restart the countdown at the full length
+  const pomoGuard = (st, cfg, now) => { const full = pomoMs(cfg, st.mode); return st.endAt && st.endAt - now > full ? { ...st, endAt: now + full } : st; };
+  // remaining is always within [0, phase length]
+  const pomoLeft = (st, now, cfg) => { const full = cfg ? pomoMs(cfg, st.mode) : Infinity; return Math.min(full, Math.max(0, st.endAt ? st.endAt - now : st.left)); };
+  // "active" = something is in progress: running, paused mid-phase, or a break is queued → its controls must stay visible on every screen size
+  const pomoActive = (st, cfg) => !!st && (!!st.endAt || st.mode !== "focus" || st.left < pomoMs(cfg, st.mode));
   const pomoNextMode = (mode, cycle, cfg) => mode === "focus" ? (cycle >= cfg.every ? "long" : "short") : "focus";
   // advance through every phase boundary that has passed (catch-up after a locked phone / hidden tab); with auto-start the next phase begins exactly at the boundary
   const pomoTick = (st, cfg, now) => {
@@ -173,7 +179,9 @@
     const stopFlash = () => { if (!flash && !flashMsg) return; clearInterval(flash); flash = 0; flashMsg = ""; setTitle(); };
     const flashTitle = msg => { stopFlash(); flashMsg = msg; document.title = "⏰ " + msg; if (!reduce) { let n = 0; flash = setInterval(() => { document.title = n++ % 2 ? "⏰ " + msg : (st.endAt ? pomoFmt(pomoLeft(st, Date.now())) : t("meta.title")); if (n > 24) stopFlash(); }, 900); } };
     const render = () => {
-      const n = Date.now(), ms = pomoLeft(st, n), full = pomoMs(cfg, st.mode);
+      const n = Date.now(), g = pomoGuard(st, cfg, n); if (g !== st) { st = g; saveSt(); }
+      const ms = pomoLeft(st, n, cfg), full = pomoMs(cfg, st.mode);
+      html.classList.toggle("pomo-active", pomoActive(st, cfg));
       timeEl.textContent = pomoFmt(ms);
       const off = 100 * (1 - ms / full);
       arc.setAttribute("stroke-dashoffset", off.toFixed(2)); arc.style.visibility = off >= 99.9 ? "hidden" : "visible";
@@ -190,7 +198,7 @@
       tmo = setTimeout(step, Math.max(0, st.endAt - Date.now()) + 30);
     };
     function step() {
-      const n = Date.now(), r = pomoTick(st, cfg, n);
+      const n = Date.now(), r = pomoTick(pomoGuard(st, cfg, n), cfg, n);
       if (r.st !== st) { st = r.st; saveSt(); }
       if (r.events.length) {
         const last = r.events[r.events.length - 1], msg = t("pomo.done." + last.mode); announce(msg);
@@ -199,7 +207,7 @@
       render(); schedule();
     }
     const act = {
-      toggle() { stopFlash(); unlockAudio(); const n = Date.now(); if (st.endAt) { st = pomoPause(st, n); announce(t("pomo.pause")); } else { st = pomoStart(st, n); announce(t("pomo." + st.mode)); } saveSt(); render(); schedule(); },
+      toggle() { stopFlash(); unlockAudio(); const n = Date.now(); st = pomoGuard(st, cfg, n); if (st.endAt) { st = pomoPause(st, n); announce(t("pomo.pause")); } else { st = pomoStart(st, n); announce(t("pomo." + st.mode)); } saveSt(); render(); schedule(); },
       reset() { stopFlash(); st = pomoReset(st, cfg); announce(t("pomo.reset")); saveSt(); render(); schedule(); },
       skip() { stopFlash(); st = pomoSkip(st, cfg, Date.now()); announce(t("pomo." + st.mode)); saveSt(); render(); schedule(); }
     };
@@ -258,8 +266,12 @@
     });
     addEventListener("hashchange", () => { if (location.hash === "#focus") enterFocus(); else if (inFocus()) exitFocus(); });
     window.__ymzzPomoRender = () => { if (booted) { lastDots = ""; render(); } if (fmTx) put(fmTx, inFocus() ? "pomo.exit" : "pomo.enter"); };
-    if (mq.matches) boot();
+    // boot on phones, or on any width when a saved pomodoro is still in progress (e.g. phone rotated to landscape, or desktop reload mid-session)
+    if (mq.matches || pomoActive(pomoLoad(store.get("pomo", null), cfg, Date.now()), cfg)) boot();
+    const mqL = matchMedia("(pointer: coarse) and (max-height: 500px)"); // touch landscape (e.g. 844x390): controls are shown by CSS, so they must work
+    if (mqL.matches) boot();
     mq.addEventListener ? mq.addEventListener("change", e => { if (e.matches) boot(); }) : mq.addListener(e => { if (e.matches) boot(); });
+    mqL.addEventListener ? mqL.addEventListener("change", e => { if (e.matches) boot(); }) : mqL.addListener(e => { if (e.matches) boot(); });
     if (location.hash === "#focus") enterFocus();
   })();
 

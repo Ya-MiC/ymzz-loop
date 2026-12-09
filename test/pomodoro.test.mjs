@@ -10,7 +10,7 @@ const js = readFileSync(join(root, "site/app.js"), "utf8");
 const css = readFileSync(join(root, "site/style.css"), "utf8");
 const html = readFileSync(join(root, "site/index.html"), "utf8");
 const core = js.slice(js.indexOf("// <pomo-core>"), js.indexOf("// </pomo-core>"));
-const P = new Function(core + "; return { pomoCfg, pomoMs, pomoDay, pomoNew, pomoLoad, pomoLeft, pomoTick, pomoStart, pomoPause, pomoReset, pomoSkip, pomoApplyCfg, pomoFmt, pomoKey, pomoTyping };")();
+const P = new Function(core + "; return { pomoCfg, pomoMs, pomoDay, pomoNew, pomoLoad, pomoLeft, pomoTick, pomoStart, pomoPause, pomoReset, pomoSkip, pomoApplyCfg, pomoFmt, pomoKey, pomoTyping, pomoGuard, pomoActive };")();
 const cfg = P.pomoCfg({});
 const T0 = new Date(2026, 11, 9, 10, 0, 0).getTime(); // local time, so the daily-reset tests are zone independent
 const MIN = 60000;
@@ -19,9 +19,9 @@ describe("pomodoro timing (timestamp based)", () => {
   it("defaults are 25 / 5 / 15, long break after 4", () => {
     assert.deepEqual([cfg.focus, cfg.short, cfg.long, cfg.every, cfg.auto, cfg.sound, cfg.notify], [25, 5, 15, 4, false, true, false]);
   });
-  it("clamps and sanitises settings", () => {
+  it("clamps and sanitises settings (out-of-range high → max; 0 / invalid → that field's default)", () => {
     const c = P.pomoCfg({ focus: 9999, short: 0, long: "x", every: 1, auto: 1, sound: false });
-    assert.deepEqual([c.focus, c.short, c.long, c.every, c.auto, c.sound], [180, 1, 15, 2, true, false]);
+    assert.deepEqual([c.focus, c.short, c.long, c.every, c.auto, c.sound], [180, 5, 15, 2, true, false]);
   });
   it("remaining time derives from endAt, not from tick counting (hidden tab / locked phone)", () => {
     let st = P.pomoStart(P.pomoNew(cfg, T0), T0);
@@ -157,12 +157,12 @@ describe("wiring: markup, CSS gates, i18n, FAQ", () => {
   it("every pomodoro element is display:none by default; mobile/focus rules are the only way to show them (desktop unchanged)", () => {
     assert.match(css, /\.pomo-ui,\.pomo-time,\.pomo-mode\{display:none\}/);
     assert.match(css, /\.pomo-fm\{[^}]*opacity:0/);
-    const mobile = css.slice(css.indexOf("@media (max-width:48rem){\n  .js .hero.hero-urgency > .dialp{order:0}"));
+    const mobile = css.slice(css.indexOf("@media (max-width:48rem){\n  .js .hero.hero-urgency > .dialp{order:0"));
     assert.ok(mobile.includes(".js .dialp .pomo-ui{display:flex"));
     assert.match(css, /\.js\.focus-mode body > \*\{visibility:hidden\}/);
   });
   it("desktop normal mode never boots the timer or writes storage; #focus skips the preloader", () => {
-    assert.match(js, /if \(mq\.matches\) boot\(\);/); assert.match(js, /location\.hash === "#focus"\) enterFocus\(\)/);
+    assert.match(js, /if \(mq\.matches \|\| pomoActive\(pomoLoad\(store\.get\("pomo", null\), cfg, Date\.now\(\)\), cfg\)\) boot\(\);/); assert.match(js, /location\.hash === "#focus"\) enterFocus\(\)/);
     assert.match(js, /seen \|\| location\.hash === "#focus"/);
   });
   it("respects reduced motion (no alternating title flash, no transitions) and never touches the network", () => {
@@ -179,5 +179,62 @@ describe("wiring: markup, CSS gates, i18n, FAQ", () => {
     assert.match(html, /id="pomoSay" role="status" aria-live="polite"/); assert.match(html, /<details class="pomo-set"/);
     for (const id of ["pomoGo", "pomoSkip", "pomoReset", "pomoFm"]) assert.match(html, new RegExp(`id="${id}"`));
     assert.ok(!/AKIA|ghp_|secret/i.test(core));
+  });
+});
+
+describe("QA fix 1: system clock moves backwards", () => {
+  it("remaining never exceeds the phase length (display clamp)", () => {
+    const st = P.pomoStart(P.pomoNew(cfg, T0), T0); // ends T0 + 25 min
+    assert.equal(P.pomoFmt(P.pomoLeft(st, T0 - 60 * MIN, cfg)), "25:00"); // clock jumped back 1 h → would have shown 85:00
+    assert.equal(P.pomoLeft(st, T0 + 99 * MIN, cfg), 0);
+  });
+  it("a running endAt further away than the phase length is pulled back to now + phase length", () => {
+    const st = P.pomoStart(P.pomoNew(cfg, T0), T0), back = T0 - 60 * MIN, g = P.pomoGuard(st, cfg, back);
+    assert.equal(g.endAt, back + 25 * MIN); assert.equal(P.pomoLeft(g, back, cfg), 25 * MIN);
+    const brk = P.pomoGuard({ ...st, mode: "short", endAt: T0 + 60 * MIN }, cfg, T0); assert.equal(brk.endAt, T0 + 5 * MIN);
+  });
+  it("normal running state, paused state and stored state are untouched / corrected on load", () => {
+    const st = P.pomoStart(P.pomoNew(cfg, T0), T0); assert.equal(P.pomoGuard(st, cfg, T0 + MIN), st);
+    const paused = { ...st, endAt: 0, left: 3 * MIN }; assert.equal(P.pomoGuard(paused, cfg, T0 - 99 * MIN), paused);
+    const loaded = P.pomoLoad({ mode: "focus", left: 25 * MIN, endAt: T0 + 25 * MIN, cycle: 0, day: P.pomoDay(new Date(T0)), done: 0 }, cfg, T0 - 60 * MIN);
+    assert.equal(loaded.endAt, T0 - 60 * MIN + 25 * MIN);
+  });
+});
+
+describe("QA fix 2: empty / invalid settings revert to that field's default", () => {
+  it("empty string, blank, null, undefined, NaN text, 0 and negatives → default of that field", () => {
+    for (const bad of ["", "   ", null, undefined, "abc", 0, -3, "0"]) {
+      const c = P.pomoCfg({ focus: bad, short: bad, long: bad, every: bad });
+      assert.deepEqual([c.focus, c.short, c.long, c.every], [25, 5, 15, 4], JSON.stringify(bad));
+    }
+  });
+  it("keeps sane min/max and accepts valid values", () => {
+    const c = P.pomoCfg({ focus: 30, short: 999, long: 1, every: 1 });
+    assert.deepEqual([c.focus, c.short, c.long, c.every], [30, 60, 1, 2]);
+    assert.equal(P.pomoCfg({ focus: "45" }).focus, 45);
+  });
+  it("the settings inputs are written back from the sanitised config", () => {
+    assert.match(js, /saveCfg\(\); saveSt\(\); fillForm\(\); render\(\); schedule\(\);/);
+  });
+});
+
+describe("QA fix 3: controls stay visible/usable whenever a pomodoro is active, on any width", () => {
+  it("active = running, paused mid-phase, or a queued break; idle untouched focus is not active", () => {
+    const idle = P.pomoNew(cfg, T0);
+    assert.equal(P.pomoActive(idle, cfg), false);
+    assert.equal(P.pomoActive(P.pomoStart(idle, T0), cfg), true);
+    assert.equal(P.pomoActive({ ...idle, left: 10 * MIN }, cfg), true);
+    assert.equal(P.pomoActive({ ...idle, mode: "short", left: 5 * MIN }, cfg), true);
+    assert.equal(P.pomoActive({ ...idle, mode: "long", left: 15 * MIN }, cfg), true);
+    assert.equal(P.pomoActive(null, cfg), false);
+  });
+  it("CSS shows the controls for html.pomo-active and for (pointer: coarse) + (max-height: 500px)", () => {
+    assert.match(css, /\.js\.pomo-active \.dialp \.pomo-ui\{display:flex/);
+    assert.match(css, /@media \(pointer:coarse\) and \(max-height:500px\)\{[\s\S]*?\.js \.dialp \.pomo-ui\{display:flex/);
+    assert.match(css, /\.js\.focus-mode \.dialp \.pomo-ui\{[^}]*display:flex/);
+  });
+  it("html gets pomo-active from the state on every render; wide screens boot when a saved pomodoro is in progress", () => {
+    assert.match(js, /html\.classList\.toggle\("pomo-active", pomoActive\(st, cfg\)\)/);
+    assert.match(js, /mq\.matches \|\| pomoActive\(/);
   });
 });
