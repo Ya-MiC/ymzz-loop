@@ -10,7 +10,7 @@ const js = readFileSync(join(root, "site/app.js"), "utf8");
 const css = readFileSync(join(root, "site/style.css"), "utf8");
 const html = readFileSync(join(root, "site/index.html"), "utf8");
 const core = js.slice(js.indexOf("// <pomo-core>"), js.indexOf("// </pomo-core>"));
-const P = new Function(core + "; return { pomoCfg, pomoMs, pomoDay, pomoNew, pomoLoad, pomoLeft, pomoTick, pomoStart, pomoPause, pomoReset, pomoSkip, pomoApplyCfg, pomoFmt, pomoKey, pomoTyping, pomoGuard, pomoActive };")();
+const P = new Function(core + "; return { pomoCfg, pomoMs, pomoDay, pomoNew, pomoLoad, pomoLeft, pomoTick, pomoStart, pomoPause, pomoReset, pomoSkip, pomoApplyCfg, pomoFmt, pomoKey, pomoTyping, pomoGuard, pomoActive, pomoDur, pomoNextMidnight };")();
 const cfg = P.pomoCfg({});
 const T0 = new Date(2026, 11, 9, 10, 0, 0).getTime(); // local time, so the daily-reset tests are zone independent
 const MIN = 60000;
@@ -191,7 +191,7 @@ describe("QA fix 1: system clock moves backwards", () => {
   it("a running endAt further away than the phase length is pulled back to now + phase length", () => {
     const st = P.pomoStart(P.pomoNew(cfg, T0), T0), back = T0 - 60 * MIN, g = P.pomoGuard(st, cfg, back);
     assert.equal(g.endAt, back + 25 * MIN); assert.equal(P.pomoLeft(g, back, cfg), 25 * MIN);
-    const brk = P.pomoGuard({ ...st, mode: "short", endAt: T0 + 60 * MIN }, cfg, T0); assert.equal(brk.endAt, T0 + 5 * MIN);
+    const brk = P.pomoGuard({ ...st, mode: "short", dur: 5 * MIN, endAt: T0 + 60 * MIN }, cfg, T0); // a break phase carries its own 5-min length assert.equal(brk.endAt, T0 + 5 * MIN);
   });
   it("normal running state, paused state and stored state are untouched / corrected on load", () => {
     const st = P.pomoStart(P.pomoNew(cfg, T0), T0); assert.equal(P.pomoGuard(st, cfg, T0 + MIN), st);
@@ -236,5 +236,59 @@ describe("QA fix 3: controls stay visible/usable whenever a pomodoro is active, 
   it("html gets pomo-active from the state on every render; wide screens boot when a saved pomodoro is in progress", () => {
     assert.match(js, /html\.classList\.toggle\("pomo-active", pomoActive\(st, cfg\)\)/);
     assert.match(js, /mq\.matches \|\| pomoActive\(/);
+  });
+});
+
+describe("review fix 1: settings changed mid-phase keep the running phase's own length", () => {
+  it("lowering focus below the remaining time does not shorten a running session (guard uses the stored phase length)", () => {
+    const st = P.pomoStart(P.pomoNew(cfg, T0), T0), now = T0 + 5 * MIN; // 20 min left of a 25-min focus
+    const c10 = P.pomoCfg({ focus: 10 }), kept = P.pomoApplyCfg(st, cfg, c10);
+    assert.equal(kept, st);
+    assert.equal(P.pomoGuard(kept, c10, now), kept);
+    assert.equal(P.pomoLeft(kept, now, c10), 20 * MIN);
+    assert.equal(P.pomoDur(kept, c10), 25 * MIN);
+  });
+  it("paused mid-phase: paused remaining survives a lower setting, also across reload", () => {
+    const paused = P.pomoPause(P.pomoStart(P.pomoNew(cfg, T0), T0), T0 + 5 * MIN), c10 = P.pomoCfg({ focus: 10 });
+    assert.equal(P.pomoApplyCfg(paused, cfg, c10), paused);
+    const reloaded = P.pomoLoad(JSON.parse(JSON.stringify(paused)), c10, T0 + 6 * MIN);
+    assert.equal(reloaded.left, 20 * MIN); assert.equal(P.pomoDur(reloaded, c10), 25 * MIN);
+  });
+  it("the clock-backwards guard still clamps to the phase's own length", () => {
+    const st = P.pomoStart(P.pomoNew(cfg, T0), T0), back = T0 - 60 * MIN, c10 = P.pomoCfg({ focus: 10 });
+    assert.equal(P.pomoGuard(st, c10, back).endAt, back + 25 * MIN);
+  });
+  it("next phase / reset / skip / idle settings change stamp the new length", () => {
+    const c10 = P.pomoCfg({ focus: 10 });
+    const r = P.pomoTick(P.pomoStart(P.pomoNew(cfg, T0), T0), cfg, T0 + 25 * MIN).st; assert.equal(r.dur, 5 * MIN);
+    assert.equal(P.pomoReset({ ...P.pomoNew(cfg, T0), left: 3 * MIN }, c10).dur, 10 * MIN);
+    assert.equal(P.pomoSkip(P.pomoNew(cfg, T0), cfg, T0).dur, 5 * MIN);
+    const idle = P.pomoApplyCfg(P.pomoNew(cfg, T0), cfg, c10); assert.equal(idle.left, 10 * MIN); assert.equal(idle.dur, 10 * MIN);
+  });
+  it("states saved before dur existed get the current config length stamped on load", () => {
+    const old = P.pomoLoad({ mode: "focus", left: 25 * MIN, endAt: T0 + 25 * MIN, cycle: 0, day: P.pomoDay(new Date(T0)), done: 0 }, cfg, T0);
+    assert.equal(old.dur, 25 * MIN); assert.equal(P.pomoDur(old, cfg), 25 * MIN);
+  });
+});
+
+describe("review fix 2: daily count rolls over while paused / idle", () => {
+  it("delay to the next local midnight (+1 s)", () => {
+    const t = new Date(2026, 11, 9, 23, 59, 0).getTime(); assert.equal(P.pomoNextMidnight(t), 61000);
+    const m = new Date(2026, 11, 9, 0, 0, 0).getTime(); assert.equal(P.pomoNextMidnight(m), 24 * 3600000 + 1000);
+  });
+  it("schedule() arms a midnight refresh when nothing is running, and step() rolls the day", () => {
+    assert.match(js, /dayTmo = setTimeout\(step, pomoNextMidnight\(Date\.now\(\)\)\)/);
+    const y = new Date(2026, 11, 9, 23, 30, 0).getTime(), mid = new Date(2026, 11, 10, 0, 0, 1).getTime();
+    const st = { ...P.pomoNew(cfg, y), done: 3 };
+    assert.equal(P.pomoTick(st, cfg, mid).st.done, 0);
+  });
+});
+
+describe("review fix 3: reduced motion keeps the static completion title", () => {
+  it("setTitle leaves the title alone while a completion message is set", () => {
+    assert.match(js, /const setTitle = \(\) => \{\s*if \(flash \|\| flashMsg\) return;/);
+  });
+  it("a pointer interaction ends a static (reduced-motion) completion title; the flashing one keeps its own timer", () => {
+    assert.match(js, /addEventListener\("pointerdown", endStatic, \{ passive: true \}\); document\.addEventListener\("keydown", endStatic\)/);
   });
 });

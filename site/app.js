@@ -91,18 +91,24 @@
   const pomoMs = (cfg, mode) => cfg[mode] * 60000;
   const pomoDay = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
   const pomoRoll = (st, now) => { const d = pomoDay(new Date(now)); return st.day === d ? st : { ...st, day: d, done: 0 }; };
-  const pomoNew = (cfg, now) => ({ mode: "focus", left: pomoMs(cfg, "focus"), endAt: 0, cycle: 0, day: pomoDay(new Date(now)), done: 0 });
+  // st.dur = the length (ms) the current phase had when it was created (stamped from the config at that moment). Settings changed later do not alter a
+  // phase already under way, so the clock-backwards guard clamps against dur, not against the current config. States saved before dur existed get the current config length on load.
+  const pomoDurOk = d => Number.isFinite(d) && d >= 1000 && d <= 180 * 60000;
+  const pomoDur = (st, cfg) => pomoDurOk(st && st.dur) ? st.dur : (cfg ? pomoMs(cfg, st.mode) : Infinity);
+  const pomoStamp = (st, cfg) => ({ ...st, dur: pomoMs(cfg, st.mode) });
+  const pomoNew = (cfg, now) => pomoStamp({ mode: "focus", left: pomoMs(cfg, "focus"), endAt: 0, cycle: 0, day: pomoDay(new Date(now)), done: 0 }, cfg);
   const pomoLoad = (raw, cfg, now) => {
     const s = raw && typeof raw === "object" ? raw : {}, mode = s.mode === "short" || s.mode === "long" ? s.mode : "focus", full = pomoMs(cfg, mode);
-    const left = Number.isFinite(s.left) ? Math.min(Math.max(s.left, 0), full) : full;
-    return pomoGuard(pomoRoll({ mode, left, endAt: Number.isFinite(s.endAt) && s.endAt > 0 ? s.endAt : 0, cycle: pomoInt(s.cycle, 0, 12, 0), day: typeof s.day === "string" ? s.day : "", done: pomoInt(s.done, 0, 999, 0) }, now), cfg, now);
+    const dur = pomoDurOk(s.dur) ? s.dur : full; // boot always goes through pomoLoad: stamp the current config length when the saved state has none
+    const left = Number.isFinite(s.left) ? Math.min(Math.max(s.left, 0), dur) : full;
+    return pomoGuard(pomoRoll({ mode, left, endAt: Number.isFinite(s.endAt) && s.endAt > 0 ? s.endAt : 0, cycle: pomoInt(s.cycle, 0, 12, 0), day: typeof s.day === "string" ? s.day : "", done: pomoInt(s.done, 0, 999, 0), dur }, now), cfg, now);
   };
-  // clock moved backwards (or a corrupt endAt): a running phase can never have more than its full length left → restart the countdown at the full length
-  const pomoGuard = (st, cfg, now) => { const full = pomoMs(cfg, st.mode); return st.endAt && st.endAt - now > full ? { ...st, endAt: now + full } : st; };
+  // clock moved backwards (or a corrupt endAt): a running phase can never have more than its own full length left → restart the countdown at that length
+  const pomoGuard = (st, cfg, now) => { const full = pomoDur(st, cfg); return st.endAt && st.endAt - now > full ? { ...st, endAt: now + full } : st; };
   // remaining is always within [0, phase length]
-  const pomoLeft = (st, now, cfg) => { const full = cfg ? pomoMs(cfg, st.mode) : Infinity; return Math.min(full, Math.max(0, st.endAt ? st.endAt - now : st.left)); };
+  const pomoLeft = (st, now, cfg) => Math.min(pomoDur(st, cfg), Math.max(0, st.endAt ? st.endAt - now : st.left));
   // "active" = something is in progress: running, paused mid-phase, or a break is queued → its controls must stay visible on every screen size
-  const pomoActive = (st, cfg) => !!st && (!!st.endAt || st.mode !== "focus" || st.left < pomoMs(cfg, st.mode));
+  const pomoActive = (st, cfg) => !!st && (!!st.endAt || st.mode !== "focus" || st.left < pomoDur(st, cfg));
   const pomoNextMode = (mode, cycle, cfg) => mode === "focus" ? (cycle >= cfg.every ? "long" : "short") : "focus";
   // advance through every phase boundary that has passed (catch-up after a locked phone / hidden tab); with auto-start the next phase begins exactly at the boundary
   const pomoTick = (st, cfg, now) => {
@@ -112,16 +118,18 @@
       const was = st.mode; let cycle = st.cycle, done = st.done;
       if (was === "focus") { cycle++; done++; } else if (was === "long") cycle = 0;
       const next = pomoNextMode(was, cycle, cfg);
-      st = { mode: next, left: pomoMs(cfg, next), endAt: cfg.auto ? at + pomoMs(cfg, next) : 0, cycle, day: st.day, done };
+      st = pomoStamp({ mode: next, left: pomoMs(cfg, next), endAt: cfg.auto ? at + pomoMs(cfg, next) : 0, cycle, day: st.day, done }, cfg);
       events.push({ mode: was, next, at });
     }
     return { st: pomoRoll(st, now), events };
   };
   const pomoStart = (st, now) => st.endAt ? st : { ...st, endAt: now + (st.left > 0 ? st.left : 0) };
   const pomoPause = (st, now) => st.endAt ? { ...st, left: Math.max(0, st.endAt - now), endAt: 0 } : st;
-  const pomoReset = (st, cfg) => ({ ...st, left: pomoMs(cfg, st.mode), endAt: 0 });
-  const pomoSkip = (st, cfg, now) => { const cycle = st.mode === "long" ? 0 : st.cycle, next = pomoNextMode(st.mode, cycle, cfg); return { ...st, mode: next, cycle, left: pomoMs(cfg, next), endAt: st.endAt ? now + pomoMs(cfg, next) : 0 }; };
-  const pomoApplyCfg = (st, oldCfg, cfg) => (!st.endAt && st.left === pomoMs(oldCfg, st.mode)) ? { ...st, left: pomoMs(cfg, st.mode) } : st;
+  const pomoReset = (st, cfg) => pomoStamp({ ...st, left: pomoMs(cfg, st.mode), endAt: 0 }, cfg);
+  const pomoSkip = (st, cfg, now) => { const cycle = st.mode === "long" ? 0 : st.cycle, next = pomoNextMode(st.mode, cycle, cfg); return pomoStamp({ ...st, mode: next, cycle, left: pomoMs(cfg, next), endAt: st.endAt ? now + pomoMs(cfg, next) : 0 }, cfg); };
+  const pomoApplyCfg = (st, oldCfg, cfg) => (!st.endAt && st.left === pomoDur(st, oldCfg) && st.left === pomoMs(oldCfg, st.mode)) ? pomoStamp({ ...st, left: pomoMs(cfg, st.mode) }, cfg) : st;
+  // ms from `now` to the next local midnight (+1 s so a timer that fires a hair early still lands on the new day; capped for clock jumps)
+  const pomoNextMidnight = now => { const d = new Date(now); d.setHours(24, 0, 0, 0); return Math.min(26 * 3600000, Math.max(1000, d.getTime() - now + 1000)); };
   const pomoFmt = ms => { const s = Math.ceil(Math.max(0, ms) / 1000); return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0"); };
   const pomoTyping = el => {
     if (!el || !el.tagName) return false;
@@ -152,7 +160,7 @@
     const mq = matchMedia("(max-width:48rem)");
     const FB = { "pomo.focus": "Focus", "pomo.short": "Short break", "pomo.long": "Long break", "pomo.start": "Start", "pomo.pause": "Pause", "pomo.resume": "Resume", "pomo.enter": "Focus mode", "pomo.exit": "Exit focus mode" };
     const IN = { focus: $("#pomoSetFocus"), short: $("#pomoSetShort"), long: $("#pomoSetLong"), every: $("#pomoSetEvery") }, CK = { auto: $("#pomoSetAuto"), sound: $("#pomoSetSound"), notify: $("#pomoSetNotify") };
-    let cfg = pomoCfg(store.get("pomoCfg", null)), st = null, arc = null, tick = 0, tmo = 0, flash = 0, flashMsg = "", audio = null, booted = false, lastDots = "", prevFocus = null, prevY = 0;
+    let cfg = pomoCfg(store.get("pomoCfg", null)), st = null, arc = null, tick = 0, tmo = 0, dayTmo = 0, flash = 0, flashMsg = "", audio = null, booted = false, lastDots = "", prevFocus = null, prevY = 0;
     const put = (el, key) => { el.dataset.i18n = key; const v = t(key); el.textContent = v === key ? (FB[key] || "") : v; };
     const saveSt = () => store.set("pomo", st), saveCfg = () => store.set("pomoCfg", cfg);
     const announce = msg => { sayEl.textContent = ""; sayEl.textContent = msg; };
@@ -172,7 +180,7 @@
     };
     const notify = msg => { try { if (cfg.notify && "Notification" in window && Notification.permission === "granted") new Notification(t("pomo.label"), { body: msg, tag: "ymzz-pomo", silent: true }); } catch { /* unsupported (e.g. Android needs a service worker) */ } };
     const setTitle = () => {
-      if (flash) return;
+      if (flash || flashMsg) return; // a completion message (flashing, or static for reduced motion) stays until the user interacts or the next phase starts
       const want = st.endAt ? pomoFmt(pomoLeft(st, Date.now())) + " · " + t("pomo." + st.mode) : t("meta.title");
       if (document.title !== want && (st.endAt || booted)) document.title = want;
     };
@@ -180,7 +188,7 @@
     const flashTitle = msg => { stopFlash(); flashMsg = msg; document.title = "⏰ " + msg; if (!reduce) { let n = 0; flash = setInterval(() => { document.title = n++ % 2 ? "⏰ " + msg : (st.endAt ? pomoFmt(pomoLeft(st, Date.now())) : t("meta.title")); if (n > 24) stopFlash(); }, 900); } };
     const render = () => {
       const n = Date.now(), g = pomoGuard(st, cfg, n); if (g !== st) { st = g; saveSt(); }
-      const ms = pomoLeft(st, n, cfg), full = pomoMs(cfg, st.mode);
+      const ms = pomoLeft(st, n, cfg), full = pomoDur(st, cfg); // the current phase's own length, not a setting changed mid-phase
       html.classList.toggle("pomo-active", pomoActive(st, cfg));
       timeEl.textContent = pomoFmt(ms);
       const off = 100 * (1 - ms / full);
@@ -193,9 +201,14 @@
     };
     const schedule = () => {
       clearTimeout(tmo); tmo = 0;
-      if (!st.endAt) { clearInterval(tick); tick = 0; return; }
-      if (!tick) tick = setInterval(step, 250);
-      tmo = setTimeout(step, Math.max(0, st.endAt - Date.now()) + 30);
+      clearTimeout(dayTmo); dayTmo = 0;
+      if (st.endAt) {
+        if (!tick) tick = setInterval(step, 250);
+        tmo = setTimeout(step, Math.max(0, st.endAt - Date.now()) + 30);
+      } else {
+        clearInterval(tick); tick = 0;
+        dayTmo = setTimeout(step, pomoNextMidnight(Date.now())); // paused / idle: still roll "pomodoros today" at local midnight
+      }
     };
     function step() {
       const n = Date.now(), r = pomoTick(pomoGuard(st, cfg, n), cfg, n);
@@ -236,6 +249,7 @@
       for (const k in IN) IN[k].addEventListener("change", commit);
       CK.auto.addEventListener("change", commit); CK.sound.addEventListener("change", () => { commit(); if (cfg.sound) unlockAudio(); }); CK.notify.addEventListener("change", onNotifyToggle);
       const resync = () => { if (!document.hidden) stopFlash(); step(); };
+      const endStatic = () => { if (!flash && flashMsg) stopFlash(); }; document.addEventListener("pointerdown", endStatic, { passive: true }); document.addEventListener("keydown", endStatic); // reduced motion: a static completion title ends on the user's next interaction
       document.addEventListener("visibilitychange", resync); addEventListener("pageshow", resync); addEventListener("focus", () => { stopFlash(); step(); });
       step();
     };
