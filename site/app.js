@@ -155,7 +155,7 @@
 
   (() => {
     const html = document.documentElement, panel = $(".dialp"), svg = $("#dialSvg"), box = $("#dial"), timeEl = $("#pomoTime"), modeEl = $("#pomoMode"), go = $("#pomoGo"), rst = $("#pomoReset"), skp = $("#pomoSkip"),
-      sayEl = $("#pomoSay"), doneEl = $("#pomoDone"), dotsEl = $("#pomoDots"), fm = $("#pomoFm"), fmTx = $(".pomo-fm-tx"), note = $("#pomoNote"), setBox = $("#pomoSet");
+      sayEl = $("#pomoSay"), readEl = $("#pomoRead"), doneEl = $("#pomoDone"), dotsEl = $("#pomoDots"), fm = $("#pomoFm"), fmTx = $(".pomo-fm-tx"), note = $("#pomoNote"), setBox = $("#pomoSet");
     if (!panel || !svg || !box || !timeEl || !modeEl || !go || !rst || !skp || !fm) return;
     const mq = matchMedia("(max-width:48rem)");
     const FB = { "pomo.focus": "Focus", "pomo.short": "Short break", "pomo.long": "Long break", "pomo.start": "Start", "pomo.pause": "Pause", "pomo.resume": "Resume", "pomo.enter": "Focus mode", "pomo.exit": "Exit focus mode" };
@@ -195,6 +195,7 @@
       arc.setAttribute("stroke-dashoffset", off.toFixed(2)); arc.style.visibility = off >= 99.9 ? "hidden" : "visible";
       box.dataset.phase = st.mode; box.classList.toggle("is-break", st.mode !== "focus"); box.classList.toggle("is-running", !!st.endAt);
       put(modeEl, "pomo." + st.mode); put(go, st.endAt ? "pomo.pause" : (st.left < full ? "pomo.resume" : "pomo.start"));
+      if (readEl) { const r = modeEl.textContent + " " + pomoFmt(ms); if (readEl.textContent !== r) readEl.textContent = r; } // the dial face is aria-hidden; expose phase + remaining time to screen readers (role=timer is not live, so it is read on demand)
       doneEl.textContent = String(st.done);
       const dots = st.cycle + "/" + cfg.every; if (dots !== lastDots) { lastDots = dots; dotsEl.innerHTML = Array.from({ length: cfg.every }, (_, i) => `<i${i < st.cycle ? ' class="on"' : ""}></i>`).join(""); }
       setTitle();

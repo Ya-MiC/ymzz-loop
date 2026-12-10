@@ -292,3 +292,13 @@ describe("review fix 3: reduced motion keeps the static completion title", () =>
     assert.match(js, /addEventListener\("pointerdown", endStatic, \{ passive: true \}\); document\.addEventListener\("keydown", endStatic\)/);
   });
 });
+
+describe("pomodoro screen-reader readout", () => {
+  it("phase and remaining time are exposed outside the aria-hidden dial face", () => {
+    const m = html.match(/<p class="vh" id="pomoRead" role="timer"[^>]*><\/p>/);
+    assert.ok(m, "a visually hidden role=timer readout exists");
+    const face = html.slice(html.indexOf('<div class="dial-c" aria-hidden="true">'));
+    assert.ok(!face.slice(0, face.indexOf("</div>")).includes('id="pomoRead"'), "readout is not inside the aria-hidden face");
+    assert.ok(/readEl\.textContent = r/.test(js), "render() updates the readout");
+  });
+});
