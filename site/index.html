@@ -196,6 +196,14 @@
             "@type": "Answer",
             "text": "Qualitatively, from public product docs as of November 2026 — not from speed tests or invented user counts. See Day One, Zapier, and Obsidian public pricing pages. We compare ownership, cost model, and whether yesterday is ingested automatically."
           }
+        },
+        {
+          "@type": "Question",
+          "name": "Is there a pomodoro timer on this page?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. The big dial on the first screen is a pomodoro timer: 25 min focus, 5 min short break, and a 15 min long break after every 4 focus sessions (all adjustable in its settings). Press P (or tap the small expand icon on the dial) to show only the timer; Space starts or pauses, R resets, Esc exits, and opening the page with #focus goes straight to it. Everything stays in your browser — nothing is sent anywhere."
+          }
         }
       ]
     }
@@ -228,12 +236,37 @@
 <!-- HERO: today-page panel + headline panel -->
 <section class="hero hero-urgency" id="top">
   <!-- Screen 1: time urgency — live 24h dial + copy + today page (v1.2 dial restored) -->
-  <div class="panel dialp reveal">
+  <div class="panel dialp reveal" tabindex="-1">
     <p class="label mono" data-i18n="dial.local">Your local time</p>
     <div class="dial" id="dial" role="img" aria-label="07:00 UTC">
       <svg viewBox="-110 -110 220 220" id="dialSvg"></svg>
-      <div class="dial-c" aria-hidden="true"><bdi class="clock" id="clock" aria-live="polite"><span class="clock-h">07</span><span class="clock-colon" aria-hidden="true">:</span><span class="clock-m">00</span></bdi><span class="mono tzname" id="tzName">UTC</span></div>
+      <div class="dial-c" aria-hidden="true"><bdi class="clock" id="clock" aria-live="polite"><span class="clock-h">07</span><span class="clock-colon" aria-hidden="true">:</span><span class="clock-m">00</span></bdi><span class="mono tzname" id="tzName">UTC</span><bdi class="pomo-time" id="pomoTime" dir="ltr">25:00</bdi><span class="label mono pomo-mode" id="pomoMode" data-i18n="pomo.focus">Focus</span></div>
     </div>
+    <!-- Pomodoro UI: shown on phones (≤48rem) and in focus mode (P / #focus). Hidden on desktop in normal mode. -->
+    <div class="pomo pomo-ui" id="pomo" role="group" data-i18n-aria="pomo.label" aria-label="Pomodoro timer">
+      <p class="pomo-count mono"><span data-i18n="pomo.today">Pomodoros today</span> <bdi dir="ltr" id="pomoDone">0</bdi> <span class="pomo-dots" id="pomoDots" aria-hidden="true" dir="ltr"></span></p>
+      <div class="pomo-btns">
+        <button class="btn primary" type="button" id="pomoGo" data-i18n="pomo.start">Start</button>
+        <button class="btn ghost" type="button" id="pomoSkip" data-i18n="pomo.skip">Skip</button>
+        <button class="btn ghost" type="button" id="pomoReset" data-i18n="pomo.reset">Reset</button>
+      </div>
+      <details class="pomo-set" id="pomoSet">
+        <summary data-i18n="pomo.settings">Timer settings</summary>
+        <div class="pomo-form">
+          <label for="pomoSetFocus" data-i18n="pomo.set.focus">Focus (min)</label><input id="pomoSetFocus" type="number" inputmode="numeric" min="1" max="180" step="1">
+          <label for="pomoSetShort" data-i18n="pomo.set.short">Short break (min)</label><input id="pomoSetShort" type="number" inputmode="numeric" min="1" max="60" step="1">
+          <label for="pomoSetLong" data-i18n="pomo.set.long">Long break (min)</label><input id="pomoSetLong" type="number" inputmode="numeric" min="1" max="120" step="1">
+          <label for="pomoSetEvery" data-i18n="pomo.set.every">Long break after (sessions)</label><input id="pomoSetEvery" type="number" inputmode="numeric" min="2" max="12" step="1">
+          <label class="pomo-chk"><input id="pomoSetAuto" type="checkbox"><span data-i18n="pomo.set.auto">Auto-start next phase</span></label>
+          <label class="pomo-chk"><input id="pomoSetSound" type="checkbox"><span data-i18n="pomo.set.sound">Sound</span></label>
+          <label class="pomo-chk"><input id="pomoSetNotify" type="checkbox"><span data-i18n="pomo.set.notify">Notify when a phase ends</span></label>
+        </div>
+        <p class="pomo-note" id="pomoNote" role="status"></p>
+      </details>
+      <p class="pomo-hint mono" data-i18n="pomo.hint">P focus mode · Space start/pause · R reset · Esc exit</p>
+      <p class="vh" id="pomoRead" role="timer" aria-atomic="true"></p><p class="vh" id="pomoSay" role="status" aria-live="polite"></p>
+    </div>
+    <button class="pomo-fm" type="button" id="pomoFm" aria-pressed="false"><svg class="i" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span class="pomo-fm-tx" data-i18n="pomo.enter">Focus mode</span></button>
     <dl class="dialfoot">
       <div><dt class="label mono" data-i18n="dial.next">Next review in</dt><dd><bdi id="nextIn">—</bdi></dd></div>
       <div><dt class="label mono" data-i18n="dial.at">Reminder</dt><dd><bdi>07:00 UTC</bdi></dd></div>
